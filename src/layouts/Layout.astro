@@ -33,6 +33,7 @@ import "@fontsource-variable/league-spartan";
     --Text-Neutral-Link: #cf3622;
     --Color-Background: #f9f9f9;
     --Border-Color: #e0e0e0;
+    --Border-Radius: 24px;
   }
 
   h1 {
@@ -108,7 +109,11 @@ import "@fontsource-variable/league-spartan";
   img {
     max-width: 100%;
     height: auto;
-    border-radius: 8px;
+  }
+
+  img,
+  iframe {
+    border-radius: var(--Border-Radius);
   }
 </style>
 

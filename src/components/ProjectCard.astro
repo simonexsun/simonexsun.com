@@ -38,7 +38,7 @@ const { title, description, cover, coverAlt, id } = Astro.props as Props;
     .project-image {
         aspect-ratio: 16 / 9;
         align-self: stretch;
-        border-radius: 8px;
+        border-radius: var(--Border-Radius);
         overflow: hidden;
         transition: 
             transform 0.5s ease;
