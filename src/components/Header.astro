@@ -1,12 +1,4 @@
----
-interface Props {
-    home?: boolean;
-}
-
-const { home = false } = Astro.props;
----
-
-<nav class:list={{ home }}>
+<nav>
     <li>
         <a id="logo" href="/" aria-label="Simone X Sun — Home">
             <img src="/logo.png" alt="Simone X Sun" width="180" height="40" />
@@ -150,40 +142,6 @@ const { home = false } = Astro.props;
 
         #back-to-top {
             display: flex;
-        }
-    }
-
-    /* Homepage: clear the dots behind the header. */
-    nav.home,
-    nav.home:hover {
-        background: linear-gradient(var(--Color-Background-Page) 65%, transparent);
-        box-shadow: none;
-        backdrop-filter: none;
-    }
-
-    .home #logo img {
-        filter: var(--Filter-Logo);
-    }
-
-    /* Short screens: a slimmer homepage header lets the whole stack fit without scrolling. */
-    @media (max-height: 760px) {
-        nav.home {
-            padding-block: var(--Space-16);
-        }
-    }
-
-    /* On small phones the homepage header stays one row so the card stack isn't pushed down. */
-    @media (max-width: 375px) {
-        nav.home {
-            flex-direction: row;
-            align-items: center;
-            gap: var(--Space-16);
-            padding: var(--Space-16);
-        }
-
-        .home ul {
-            flex-direction: row;
-            gap: var(--Space-16);
         }
     }
 </style>

@@ -4,7 +4,7 @@ import "@fontsource-variable/league-spartan";
 import "../styles/tokens.css";
 
 interface Props {
-  /** Homepage look: gray page, compact header on small phones. */
+  /** Homepage look: gray page, no header. */
   home?: boolean;
 }
 
@@ -23,7 +23,7 @@ const { home = false } = Astro.props;
     <title>Simone X Sun</title>
   </head>
   <body class:list={{ home }}>
-    <Header home={home} />
+    {!home && <Header />}
     <main>
       <slot />
     </main>
@@ -154,13 +154,13 @@ const { home = false } = Astro.props;
     flex-direction: column;
     justify-content: center;
     align-items: stretch;
-    padding: 0 var(--Space-16) var(--Space-24);
+    padding: var(--Space-24) var(--Space-16);
     overflow-x: clip; /* Cards sliding off to the right must not widen the page on phones. */
   }
 
   @media (max-height: 760px) {
     .home main {
-      padding-bottom: var(--Space-8);
+      padding-block: var(--Space-16) var(--Space-8);
     }
   }
 </style>

@@ -12,7 +12,7 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
 ---
 
 <section class="card-stack" aria-label="About Simone and selected work">
-    <!-- The header links to #about and #work, which bring those cards to the front. -->
+    <!-- The header on other pages links to #about and #work, which bring those cards to the front. -->
     <ol class="stack" role="list">
         <li id="about" data-pos="0" data-label={labels[0]}>
             <div class="content">
@@ -389,11 +389,6 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
             drag = null;
             change(target < index ? "down" : "up", 0, target);
         });
-        // Following the link to the card already in front only scrolls back to it.
-        window.addEventListener("click", (event) => {
-            const link = (event.target as Element).closest("a");
-            if (link?.hash && link.href === location.href) stack.scrollIntoView();
-        });
     }
 
     document.querySelectorAll<HTMLElement>(".card-stack").forEach(initStack);
@@ -417,7 +412,7 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
 
     .stack,
     .stack > li {
-        scroll-margin-top: calc(var(--Space-64) + var(--Space-16)); /* Clears the sticky header. */
+        scroll-margin-top: var(--Space-16);
     }
 
     .stack > li {

@@ -86,7 +86,6 @@
   /* The edge of a pressed-in dot, for longer shapes. Matches --Pattern-Dots. */
   --Shadow-Dot: -1.2px -0.4px 1px var(--Color-Dot-Shadow), 1.6px 0.4px 1px var(--Color-Dot-Highlight);
   --Blur: 10px;
-  --Filter-Logo: brightness(0.93); /* Keeps the logo's pale X visible on gray. */
   --Opacity-Dim: 0.7;
   --Opacity-Faint: 0.5;
   --Pattern-Leader: radial-gradient(circle at 1px 1px, var(--Color-Dot) 1px, transparent 1.2px) 0 0 /

@@ -40,7 +40,7 @@ Every color, font, size, space, border, corner, shadow and transition lives in `
 
 ## 🧩 Components
 
-- `CardStack` - the homepage stack: `AboutCard` first, then a `ProjectCard` per project. The header's Work and About links open `/#work` and `/#about`
+- `CardStack` - the homepage stack: `AboutCard` first, then a `ProjectCard` per project. The header, on every other page, links to `/#work` and `/#about`
 - `DetailList` - the "label ........ value" rows on both kinds of card
 - `HeroSection`, `StoryBlock`, `HorizontalBreak`, `Embed` - building blocks for project pages
 
