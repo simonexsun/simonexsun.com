@@ -73,7 +73,7 @@
   --Size-Dot: 20px;
   --Size-Dot-Current: 22px; /* The filled dot that marks the current card. */
   --Size-Dot-Grid: 28px; /* A dot and the 8px gap after it. A plain number, because the script reads it. */
-  --Size-Dot-Slot: var(--Size-Dot-Grid); /* How tall the slot under the button is: one row of dots, or two on desktop. */
+  --Size-Dot-Slot: calc(var(--Size-Dot-Grid) * 2); /* How tall the slot under the button is: two rows of dots. */
   --Size-Leader: 2px;
 
   /* Border and corners */
@@ -138,7 +138,6 @@
 @media (min-width: 900px) {
   :root {
     --Size-Card: 640px;
-    --Size-Dot-Slot: calc(var(--Size-Dot-Grid) * 2);
     --Space-Card-Row: var(--Space-16);
     --Space-Card-Group: var(--Space-24);
   }
