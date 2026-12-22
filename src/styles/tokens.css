@@ -71,6 +71,7 @@
   --Size-Embed: 400px;
   --Size-Embed-Tall: min(720px, 85vh);
   --Size-Dot: 20px;
+  --Size-Dot-Current: 22px; /* The filled dot that marks the current card. */
   --Size-Dot-Grid: 28px; /* A dot and the 8px gap after it. A plain number, because the script reads it. */
   --Size-Dot-Slot: var(--Size-Dot-Grid); /* How tall the slot under the button is: one row of dots, or two on desktop. */
   --Size-Leader: 2px;
@@ -93,6 +94,7 @@
   --Blur: 10px;
   --Opacity-Dim: 0.7;
   --Opacity-Faint: 0.5;
+  --Opacity-Hint: 0.3;
   --Pattern-Leader: radial-gradient(circle at 1px 1px, var(--Color-Dot) 1px, transparent 1.2px) 0 0 /
     5px var(--Size-Leader);
   /* The logo's pressed-in dots: a face over a shadow on its left and a highlight on its right. */

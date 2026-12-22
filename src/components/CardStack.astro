@@ -13,23 +13,32 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
 
 <section class="card-stack" aria-label="About Simone and selected work">
     <!-- The header on other pages links to #about and #work, which bring those cards to the front. -->
-    <ol class="stack" role="list">
-        <li id="about" data-pos="0" data-label={labels[0]}>
-            <div class="content">
-                <AboutCard experience={projects.map((project) => ({
-                    id: project.id,
-                    company: project.data.card?.company ?? String(project.data.client ?? project.data.title),
-                    role: project.data.card?.role ?? String(project.data.role ?? ""),
-                    year: project.data.card?.year ?? new Date(project.data.date as string).getUTCFullYear(),
-                }))} />
-            </div>
-        </li>
-        {projects.map((project, i) => (
-            <li id={i === 0 ? "work" : undefined} data-pos={i + 1} data-label={labels[i + 1]}>
-                <div class="content"><ProjectCard project={project} /></div>
+    <div class="deck">
+        <ol class="stack" role="list">
+            <li id="about" data-pos="0" data-label={labels[0]}>
+                <div class="content">
+                    <AboutCard experience={projects.map((project) => ({
+                        id: project.id,
+                        company: project.data.card?.company ?? String(project.data.client ?? project.data.title),
+                        role: project.data.card?.role ?? String(project.data.role ?? ""),
+                        year: project.data.card?.year ?? new Date(project.data.date as string).getUTCFullYear(),
+                    }))} />
+                </div>
             </li>
-        ))}
-    </ol>
+            {projects.map((project, i) => (
+                <li id={i === 0 ? "work" : undefined} data-pos={i + 1} data-label={labels[i + 1]}>
+                    <div class="content"><ProjectCard project={project} /></div>
+                </li>
+            ))}
+        </ol>
+        {projects.length > 0 && (
+            <nav class="pager" aria-label="Choose a card" data-dot-column>
+                {labels.map((label, i) => (
+                    <button type="button" aria-label={label} title={label} aria-current={i === 0 ? "true" : undefined} />
+                ))}
+            </nav>
+        )}
+    </div>
 
     <!-- Runs before first paint so the plain list never flashes. Without JS the cards stay a list. -->
     <script is:inline>
@@ -90,6 +99,7 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
         const cards = [...stack.querySelectorAll<HTMLElement>(":scope > li")];
         const status = root.querySelector<HTMLElement>("[data-status]")!;
         const nextButton = root.querySelector<HTMLButtonElement>(".next")!;
+        const pages = [...root.querySelectorAll<HTMLButtonElement>(".pager button")];
         const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
         if (cards.length < 2) return;
 
@@ -97,11 +107,15 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
         let running: Animation[] = [];
         const neighbor = (step: 1 | -1) => (index + step + cards.length) % cards.length;
 
-        // After the last card, the stack comes back around to About.
-        function labelButton() {
+        function updateControls() {
+            // After the last card, the stack comes back around to About.
             nextButton.toggleAttribute("data-last", index === cards.length - 1);
+            pages.forEach((page, i) => {
+                if (i === index) page.setAttribute("aria-current", "true");
+                else page.removeAttribute("aria-current");
+            });
         }
-        labelButton();
+        updateControls();
 
         // Drops any animation or drag in progress, leaving every card at its place in the stack.
         function settle() {
@@ -135,7 +149,7 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
             if (location.hash && location.hash !== incoming.dataset.hash) {
                 history.replaceState(history.state, "", location.pathname + location.search);
             }
-            labelButton();
+            updateControls();
             status.textContent = `Card ${index + 1} of ${cards.length}: ${incoming.dataset.label}`;
 
             if (reducedMotion.matches) {
@@ -181,6 +195,11 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
         }
 
         nextButton.addEventListener("click", () => change("up"));
+        pages.forEach((page, target) =>
+            page.addEventListener("click", () => {
+                if (target !== index) change(target < index ? "down" : "up", 0, target);
+            })
+        );
 
         // Touch swipe or mouse drag. A swipe left is left to the browser.
         type Drag = {
@@ -474,9 +493,84 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
     .is-stacked [data-pos="1"] > .content { opacity: var(--Opacity-Dim); }
     .is-stacked .stack > [data-moving] > .content { opacity: 1; transition: none; }
 
+    .deck {
+        position: relative;
+    }
+
     /* The plain list has no next card. */
-    .next {
+    .next,
+    .pager {
         display: none;
+    }
+
+    /* One hole per card, in the first column of dots clear of the cards. DotField measures the snap. */
+    @media (min-width: 601px) {
+        .is-stacked .pager {
+            position: absolute;
+            top: calc(50% + var(--Space-16)); /* The middle of the stack, with the cards peeking out. */
+            right: calc(100% + var(--Space-24));
+            display: grid;
+            translate: var(--snap-x, 0) calc(-50% + var(--snap-y, 0px));
+        }
+    }
+
+    .pager button {
+        position: relative;
+        width: var(--Size-Dot-Grid);
+        height: var(--Size-Dot-Grid);
+        padding: 0;
+        border: 0;
+        border-radius: var(--Border-Radius-Full);
+        background: none;
+        cursor: pointer;
+    }
+
+    /* The hole, stronger than the background's, and the gray that fills it for the current card or on hover. */
+    .pager button::before,
+    .pager button::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+
+    .pager button::before {
+        background: var(--Pattern-Dots);
+        opacity: var(--Opacity-Hint);
+    }
+
+    .pager button::after {
+        inset: calc((var(--Size-Dot-Grid) - var(--Size-Dot)) / 2);
+        border-radius: var(--Border-Radius-Full);
+        background: var(--Color-Dot);
+        opacity: 0;
+        transition: opacity var(--Duration-Fast) ease;
+    }
+
+    .pager button[aria-current]::after {
+        inset: calc((var(--Size-Dot-Grid) - var(--Size-Dot-Current)) / 2);
+        opacity: var(--Opacity-Dim);
+    }
+
+    @media (hover: hover) {
+        .pager button:not([aria-current]):hover::after {
+            opacity: var(--Opacity-Faint);
+        }
+    }
+
+    .pager button:focus-visible {
+        outline: var(--Border-Focus);
+    }
+
+    @media (forced-colors: active) {
+        .pager button::after {
+            border: var(--Border-Default);
+            opacity: 1;
+        }
+
+        .pager button[aria-current]::after {
+            background: Highlight;
+            forced-color-adjust: none;
+        }
     }
 
     .is-stacked .next {

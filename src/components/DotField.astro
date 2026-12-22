@@ -2,7 +2,8 @@
 // Decorative background: the logo's dot grid, scaled up. The resting dots are CSS; the canvas
 // tints the dots around the pointer that make up the logo's S. Under an element marked
 // data-dot-slot, the dots merge into one long slot, and the grid lines up with that element. Hovering
-// the element tints the slot instead of the S.
+// the element tints the slot instead of the S. An element marked data-dot-column moves onto the nearest
+// column of dots to its left.
 ---
 
 <div class="dot-field" aria-hidden="true">
@@ -37,6 +38,7 @@
         const grid = parseFloat(style.getPropertyValue("--Size-Dot-Grid"));
         const size = parseFloat(style.getPropertyValue("--Size-Dot"));
         const label = document.querySelector<HTMLElement>("[data-dot-slot]");
+        const column = document.querySelector<HTMLElement>("[data-dot-column]");
         const slotShape = field.querySelector<HTMLElement>(".slot")!;
         const dots = new Map<string, Dot>();
         // Where the grid starts, and the slot, in pixels from the field's top left corner.
@@ -61,6 +63,16 @@
                 origin.y = slot.y % grid;
                 field.style.setProperty("--slot-top", `${slot.y}px`);
                 field.style.setProperty("--slot-width", `${slot.width}px`);
+            }
+
+            if (column) {
+                column.style.setProperty("--snap-x", "0px");
+                column.style.setProperty("--snap-y", "0px");
+                const { left, top } = column.getBoundingClientRect();
+                const x = (left - box.left - origin.x) / grid;
+                const y = (top - box.top - origin.y) / grid;
+                column.style.setProperty("--snap-x", `${(Math.floor(x + 0.01) - x) * grid}px`);
+                column.style.setProperty("--snap-y", `${(Math.round(y) - y) * grid}px`);
             }
 
             scale = pixelScale();
@@ -156,7 +168,7 @@
             "pointermove",
             (event) => {
                 if (event.pointerType === "touch" || reducedMotion.matches) return;
-                if (label?.contains(event.target as Node)) return show(null);
+                if ([label, column].some((control) => control?.contains(event.target as Node))) return show(null);
                 // Centered on the pointer, as closely as the grid allows.
                 const half = LOGO.length / 2;
                 const box = field.getBoundingClientRect();
