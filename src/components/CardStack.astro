@@ -49,7 +49,16 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
     </script>
 
     {projects.length > 0 && (
-        <button type="button" class="next" data-dot-slot data-last-label="Swipe to learn about me">Swipe to see work</button>
+        <button type="button" class="next" data-dot-slot>
+            <span class="label">
+                Swipe to see work
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M5 5l3-3 3 3M5 11l3 3 3-3" /></svg>
+            </span>
+            <span class="label label-last">
+                Swipe to learn about me
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M4 10l4 4 4-4" /></svg>
+            </span>
+        </button>
     )}
     <p class="visually-hidden" aria-live="polite" data-status></p>
 </section>
@@ -80,7 +89,6 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
         const cards = [...stack.querySelectorAll<HTMLElement>(":scope > li")];
         const status = root.querySelector<HTMLElement>("[data-status]")!;
         const nextButton = root.querySelector<HTMLButtonElement>(".next")!;
-        const nextLabel = nextButton.textContent!;
         const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
         if (cards.length < 2) return;
 
@@ -90,8 +98,7 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
 
         // After the last card, the stack comes back around to About.
         function labelButton() {
-            const isLast = index === cards.length - 1;
-            nextButton.textContent = isLast ? nextButton.dataset.lastLabel! : nextLabel;
+            nextButton.toggleAttribute("data-last", index === cards.length - 1);
         }
         labelButton();
 
@@ -472,8 +479,9 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
     }
 
     .is-stacked .next {
-        display: block;
-        min-width: calc(var(--Size-Dot-Grid) * 7); /* The slot it sits in, long enough for both labels. */
+        display: grid;
+        place-items: center;
+        width: fit-content;
         min-height: calc(var(--Size-Dot-Slot) - var(--Size-Dot-Grid) + var(--Size-Dot)); /* As tall as the slot looks. */
         margin: var(--Space-48) auto 0; /* Overlaps the room left for the cards peeking out. */
         padding: var(--Space-12);
@@ -487,6 +495,28 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
         line-height: var(--Line-Height-None);
         cursor: pointer;
         transition: color var(--Duration-Fast) ease;
+    }
+
+    /* Both labels share one spot, so the slot fits the longer one and never changes width. */
+    .label {
+        grid-area: 1 / 1;
+        display: flex;
+        align-items: center;
+        gap: var(--Space-8);
+        white-space: nowrap;
+    }
+
+    .next[data-last] .label:not(.label-last),
+    .next:not([data-last]) .label-last {
+        visibility: hidden;
+    }
+
+    .label svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: var(--Border-Width);
+        stroke-linecap: round;
+        stroke-linejoin: round;
     }
 
     /* On touch screens the hover color would stick after a tap. */
