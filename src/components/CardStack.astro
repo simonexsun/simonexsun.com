@@ -57,6 +57,12 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
                 card.dataset.pos = pos;
                 card.inert = pos > 0;
             });
+
+            // iPhones: start with the dots already behind Safari's bars. The script below keeps them there.
+            if (CSS.supports("-webkit-touch-callout", "none") && matchMedia("(max-width: 600px)").matches) {
+                document.documentElement.dataset.bars = "";
+                scrollTo({ top: parseFloat(getComputedStyle(document.body).paddingTop), behavior: "instant" });
+            }
         })();
     </script>
 
@@ -99,13 +105,18 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
         distance: number;
     };
 
-    const roomBelow = () => {
-        const page = document.documentElement;
-        return page.scrollHeight - page.clientHeight - window.scrollY;
-    };
+    const page = document.documentElement;
+    const IPHONE = CSS.supports("-webkit-touch-callout", "none");
+    const PHONE = matchMedia("(max-width: 600px)");
+    // On iPhones the page runs on behind Safari's bars, this far at each end. That part is never scrolled to.
+    const barSpace = () => ("bars" in page.dataset ? parseFloat(getComputedStyle(document.body).paddingTop) : 0);
+    // Safari's toolbar shrinks, and only innerHeight follows it. Zoomed in, that shrinks too.
+    const viewHeight = () => (isZoomed() ? page.clientHeight : window.innerHeight);
+    const roomAbove = () => window.scrollY - barSpace();
+    const roomBelow = () => page.scrollHeight - viewHeight() - window.scrollY - barSpace();
     // On a small screen the page scrolls first; at its edge, the same movement changes the card.
     const canScroll = (direction: Direction) =>
-        (direction === "up" && roomBelow() > 1) || (direction === "down" && window.scrollY > 1);
+        (direction === "up" && roomBelow() > 1) || (direction === "down" && roomAbove() > 1);
 
     // While pinch-zoomed, dragging and scrolling move around the page instead.
     const isZoomed = () => (window.visualViewport?.scale ?? 1) > 1.01;
@@ -306,12 +317,30 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
         });
         window.addEventListener("pointercancel", endDrag);
 
+        // Keeps the dots behind Safari's bars, for example after a tap on the clock, which scrolls to the top.
+        function holdPage() {
+            const top = barSpace();
+            if (top && !isZoomed() && Math.abs(window.scrollY - top) > 1) window.scrollTo({ top, behavior: "instant" });
+        }
+        window.addEventListener("scroll", holdPage, { passive: true });
+        window.addEventListener("pageshow", holdPage);
+
         // Safari picks scrolling or swiping on the very first movement, so tell it beforehand which touches
         // are the page's own. Zoomed in, all of them are.
         function updateTouch() {
-            const page = document.documentElement;
-            const scrolls = page.scrollHeight - page.clientHeight > 1;
-            page.dataset.touch = isZoomed() ? "page" : scrolls ? "scroll" : "swipe";
+            if (isZoomed()) {
+                page.dataset.touch = "page";
+                return;
+            }
+            const { paddingTop, paddingBottom } = getComputedStyle(root.parentElement!);
+            const needed = root.offsetHeight + parseFloat(paddingTop) + parseFloat(paddingBottom);
+            const scrolls = needed - viewHeight() > 1;
+            page.dataset.touch = scrolls ? "scroll" : "swipe";
+            // A page that needs to scroll starts at the top instead.
+            const top = window.scrollY - barSpace();
+            const hadBars = page.hasAttribute("data-bars");
+            if (page.toggleAttribute("data-bars", IPHONE && PHONE.matches && !scrolls)) holdPage();
+            else if (hadBars) window.scrollTo({ top, behavior: "instant" });
         }
         new ResizeObserver(updateTouch).observe(root);
         window.addEventListener("resize", updateTouch);
@@ -425,7 +454,7 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
             const direction = keys[event.key];
             if (!direction) return;
             // The keys scroll the opposite way to a finger.
-            if (direction === "up" && window.scrollY > 1) return;
+            if (direction === "up" && roomAbove() > 1) return;
             if (direction === "down" && roomBelow() > 1) return;
             event.preventDefault();
             // Holding a key scrolls the page, but each card takes a fresh press.
@@ -533,6 +562,10 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
     :global([data-touch="swipe"]),
     :global([data-touch="scroll"]) {
         -webkit-touch-callout: none;
+    }
+
+    :global([data-bars] body) {
+        padding-block: var(--Size-Browser-Bar);
     }
 
     .deck {
@@ -654,6 +687,13 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
         stroke-width: var(--Border-Width);
         stroke-linecap: round;
         stroke-linejoin: round;
+    }
+
+    /* Phones: ↕ becomes ↔, and ↓ becomes →. */
+    @media (max-width: 600px) {
+        .label svg {
+            rotate: -90deg;
+        }
     }
 
     /* On touch screens the hover color would stick after a tap. */

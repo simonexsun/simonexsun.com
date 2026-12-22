@@ -75,6 +75,7 @@
   --Size-Dot-Grid: 28px; /* A dot and the 8px gap after it. A plain number, because the script reads it. */
   --Size-Dot-Slot: calc(var(--Size-Dot-Grid) * 2); /* How tall the slot under the button is: two rows of dots. */
   --Size-Leader: 2px;
+  --Size-Browser-Bar: 100px; /* Page that runs on behind each of Safari's bars on iPhones. */
 
   /* Border and corners */
   --Border-Width: 1px;
