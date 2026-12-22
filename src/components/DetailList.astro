@@ -1,7 +1,8 @@
 ---
 // "Label ........ value" rows. A row with an href links as a whole. A row without a value shows the slot.
 interface Props {
-    rows: { label: string; value?: string; href?: string }[];
+    /** short replaces the value on phones, to leave more room for the label. */
+    rows: { label: string; value?: string; short?: string; href?: string }[];
     /** Which side stands out in medium. The other side is light gray. */
     strong?: "label" | "value";
 }
@@ -10,10 +11,10 @@ const { rows, strong = "value" } = Astro.props;
 ---
 
 <dl class:list={{ "strong-label": strong === "label" }}>
-    {rows.map(({ label, value, href }) => (
+    {rows.map(({ label, value, short, href }) => (
         <div class:list={{ slotted: value === undefined }}>
             <dt>{href ? <a href={href} draggable="false">{label}</a> : label}</dt>
-            <dd>{value ?? <slot />}</dd>
+            <dd>{short ? <Fragment><span class="full">{value}</span><span class="short">{short}</span></Fragment> : value ?? <slot />}</dd>
         </div>
     ))}
 </dl>
@@ -59,6 +60,20 @@ const { rows, strong = "value" } = Astro.props;
         font-weight: var(--Font-Weight-Medium);
         text-align: right;
         text-wrap: balance;
+    }
+
+    .short {
+        display: none;
+    }
+
+    @media (max-width: 600px) {
+        .full {
+            display: none;
+        }
+
+        .short {
+            display: inline;
+        }
     }
 
     /* :where keeps this weaker than the hover color below. */

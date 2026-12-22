@@ -9,6 +9,10 @@ interface Props {
 }
 
 const { experience } = Astro.props;
+
+// On phones "2024 – 2025" becomes "24–25", and "2025 – Now" becomes "25 – Now". A single year stays as it is.
+const shorten = (years: string) =>
+    years.replace(/^\d\d(\d\d) – \d\d(\d\d)$/, "$1–$2").replace(/^\d\d(\d\d) – Now$/, "$1 – Now");
 ---
 
 <article class="about-card">
@@ -44,6 +48,7 @@ const { experience } = Astro.props;
                 rows={experience.map(({ id, company, role, years }) => ({
                     label: role,
                     value: `${company}, ${years}`,
+                    short: shorten(years) === years ? undefined : `${company}, ${shorten(years)}`,
                     href: `/projects/${id}`,
                 }))}
             />
