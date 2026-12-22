@@ -62,15 +62,15 @@
   --Space-Page-Y: 10vh;
 
   /* Size */
-  --Size-Mark: 48px;
   --Size-Button: 48px;
   --Size-Avatar: 64px;
   --Size-Logo: 180px;
+  --Size-Logo-Card: 270px; /* Shrinks to fit on phones. */
   --Size-Card: 480px;
   --Size-Embed: 400px;
   --Size-Embed-Tall: min(720px, 85vh);
-  --Size-Dot-Grid: 40px;
-  --Size-Dot: calc(var(--Size-Dot-Grid) * 0.82);
+  --Size-Dot: 20px;
+  --Size-Dot-Grid: 28px; /* A dot and the 8px gap after it. A plain number, because the script reads it. */
   --Size-Leader: 2px;
 
   /* Border and corners */
@@ -97,20 +97,32 @@
   --Pattern-Dots:
     radial-gradient(
       circle at 50% 50%,
-      var(--Color-Dot-Face) calc(var(--Size-Dot-Grid) * 0.4),
-      transparent calc(var(--Size-Dot-Grid) * 0.42)
+      var(--Color-Dot-Face) calc(var(--Size-Dot) / 2),
+      transparent calc(var(--Size-Dot) / 2 + 0.8px)
     ),
     radial-gradient(
-      circle at 47% 49%,
-      var(--Color-Dot-Shadow) calc(var(--Size-Dot-Grid) * 0.4),
-      transparent calc(var(--Size-Dot-Grid) * 0.44)
+      circle at calc(50% - 1.2px) calc(50% - 0.4px),
+      var(--Color-Dot-Shadow) calc(var(--Size-Dot) / 2),
+      transparent calc(var(--Size-Dot) / 2 + 1.6px)
     ),
     radial-gradient(
-      circle at 54% 51%,
-      var(--Color-Dot-Highlight) calc(var(--Size-Dot-Grid) * 0.41),
-      transparent calc(var(--Size-Dot-Grid) * 0.45)
+      circle at calc(50% + 1.6px) calc(50% + 0.4px),
+      var(--Color-Dot-Highlight) calc(var(--Size-Dot) / 2 + 0.4px),
+      transparent calc(var(--Size-Dot) / 2 + 2px)
     );
-  --Pattern-Dots-Fade: linear-gradient(#000 0%, rgb(0 0 0 / 0.6) 40%, rgb(0 0 0 / 0.6) 60%, #000 100%);
+  --Pattern-Dots-Fade: linear-gradient(
+    rgb(0 0 0 / 0.45) 0%,
+    rgb(0 0 0 / 0.05) 40%,
+    rgb(0 0 0 / 0.05) 60%,
+    rgb(0 0 0 / 0.45) 100%
+  );
+  /* The tint over dots near the pointer fades the same way, but stays visible in the middle. */
+  --Pattern-Dots-Fade-Lit: linear-gradient(
+    rgb(0 0 0 / 0.3) 0%,
+    rgb(0 0 0 / 0.12) 40%,
+    rgb(0 0 0 / 0.12) 60%,
+    rgb(0 0 0 / 0.3) 100%
+  );
 
   /* Motion */
   --Duration-Fast: 0.2s;
@@ -145,7 +157,6 @@
 
 @media (max-width: 375px) {
   :root {
-    --Size-Mark: 40px;
     --Size-Avatar: 48px;
   }
 }

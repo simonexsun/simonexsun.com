@@ -18,7 +18,6 @@
         "..##",
         "#.#.",
     ];
-    const RADIUS = 0.41; // A share of the grid size: the dot's face, leaving its pressed-in edge visible.
     const FADE_MS = 125;
 
     // A tint fading in or out.
@@ -36,6 +35,7 @@
         const style = getComputedStyle(field);
         const color = style.color;
         const grid = parseFloat(style.getPropertyValue("--Size-Dot-Grid"));
+        const size = parseFloat(style.getPropertyValue("--Size-Dot"));
         const label = document.querySelector<HTMLElement>("[data-dot-slot]");
         const dots = new Map<string, Dot>();
         // Where the grid starts, and the slot, in pixels from the field's top left corner.
@@ -67,7 +67,7 @@
             context!.setTransform(scale, 0, 0, scale, 0, 0);
             context!.fillStyle = color;
             context!.strokeStyle = color;
-            context!.lineWidth = RADIUS * grid * 2;
+            context!.lineWidth = size;
             context!.lineCap = "round";
             draw();
         }
@@ -80,7 +80,7 @@
                 context!.arc(
                     origin.x + (col + 0.5) * grid,
                     origin.y + (row + 0.5) * grid,
-                    RADIUS * grid,
+                    size / 2,
                     0,
                     Math.PI * 2
                 );
@@ -224,6 +224,7 @@
 
     canvas {
         position: relative;
+        mask-image: var(--Pattern-Dots-Fade-Lit);
         display: block;
         width: 100%;
         height: 100%;

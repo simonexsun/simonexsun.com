@@ -13,8 +13,11 @@ const { experience } = Astro.props;
 
 <article class="about-card">
     <header>
-        <img class="logo" src="/favicon.png?v=3" alt="" width="48" height="48" />
-        <h2><a href="/about" draggable="false">Simone X Sun</a></h2>
+        <h2>
+            <a href="/about" draggable="false">
+                <img class="logo" src="/logo.png" alt="Simone X Sun" width="270" height="59" draggable="false" />
+            </a>
+        </h2>
         <Image class="photo" src={portrait} alt="Simone Sun" width={64} height={64} densities={[1, 2, 3]} loading="eager" draggable="false" />
         <p class="blurb">
             Simone Sun is a <em>product designer</em> and <em>prototyper</em> based in Brooklyn, NY.
@@ -54,19 +57,12 @@ const { experience } = Astro.props;
 
     header {
         display: grid;
-        grid-template-columns: auto 1fr auto;
+        grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
         gap: var(--Space-Card-Row);
         padding: var(--Space-Card-Group) var(--Space-24);
         background: var(--Color-Background);
         border-bottom: var(--Border-Default);
-    }
-
-    .logo {
-        flex: none;
-        width: var(--Size-Mark);
-        height: auto;
-        border-radius: 0;
     }
 
     .photo {
@@ -79,21 +75,31 @@ const { experience } = Astro.props;
 
     h2 {
         margin: 0;
-        font-size: var(--Font-Size-XL);
-        line-height: var(--Line-Height-Tight);
     }
 
     h2 a {
-        color: inherit;
+        display: block;
+        width: var(--Size-Logo-Card);
+        max-width: 100%;
+        transition: opacity var(--Duration-Fast) ease;
     }
 
     h2 a:hover {
-        color: var(--Text-Hover);
+        opacity: var(--Opacity-Dim);
     }
 
     h2 a:focus-visible {
         border-radius: var(--Border-Radius-S);
         outline: var(--Border-Focus);
+    }
+
+    /* The file has clear space around it. Pulling it left lines the mark up with the text below. */
+    .logo {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin-left: -3.2%;
+        border-radius: 0;
     }
 
     .blurb {
@@ -131,11 +137,5 @@ const { experience } = Astro.props;
         color: var(--Text-Neutral-Secondary);
         font-size: var(--Font-Size-Card);
         font-weight: var(--Font-Weight-Card);
-    }
-
-    @media (max-width: 375px) {
-        h2 {
-            font-size: var(--Font-Size-L);
-        }
     }
 </style>
