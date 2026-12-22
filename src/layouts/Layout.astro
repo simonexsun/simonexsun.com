@@ -1,11 +1,10 @@
 ---
 import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
 import "@fontsource-variable/league-spartan";
 import "../styles/tokens.css";
 
 interface Props {
-  /** Homepage look: gray page, transparent footer, compact header on small phones. */
+  /** Homepage look: gray page, compact header on small phones. */
   home?: boolean;
 }
 
@@ -28,7 +27,6 @@ const { home = false } = Astro.props;
     <main>
       <slot />
     </main>
-    <Footer home={home} />
   </body>
 </html>
 
@@ -142,6 +140,7 @@ const { home = false } = Astro.props;
   }
 
   body.home {
+    position: relative; /* The dots cover the whole page. */
     display: flex;
     flex-direction: column;
     min-height: 100vh;

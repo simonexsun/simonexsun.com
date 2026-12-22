@@ -14,23 +14,4 @@ const projects = (await getCollection("projects", ({ data }) => !data.hidden)).s
     <!-- The cards carry the visible name; the h1 keeps a page heading when About isn't in front. -->
     <h1 class="visually-hidden">Simone X Sun, design engineer</h1>
     <CardStack projects={projects} />
-    <a class="more" href="/about">More about me</a>
 </Layout>
-
-<style>
-    .more {
-        align-self: center;
-        margin-top: var(--Space-16);
-        padding: var(--Space-12) var(--Space-16);
-        border-radius: var(--Border-Radius-Full);
-        background: var(--Color-Background-Page);
-        font-size: var(--Font-Size-S);
-        line-height: var(--Line-Height-None);
-    }
-
-    @media (max-height: 760px) {
-        .more {
-            margin-top: var(--Space-8);
-        }
-    }
-</style>

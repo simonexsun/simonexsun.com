@@ -18,7 +18,7 @@ const Now = currentProject ? "a" : "div";
     <header>
         <img class="logo" src="/favicon.png?v=3" alt="" width="48" height="48" />
         <div>
-            <h2>Simone X Sun</h2>
+            <h2><a href="/about" draggable="false">Simone X Sun</a></h2>
             <p>simonexsun.com</p>
         </div>
         <Image class="photo" src={portrait} alt="Simone Sun" width={64} height={64} densities={[1, 2, 3]} loading="eager" draggable="false" />
@@ -95,6 +95,19 @@ const Now = currentProject ? "a" : "div";
         margin: 0;
         font-size: var(--Font-Size-XL);
         line-height: var(--Line-Height-Tight);
+    }
+
+    h2 a {
+        color: inherit;
+    }
+
+    h2 a:hover {
+        color: var(--Text-Hover);
+    }
+
+    h2 a:focus-visible {
+        border-radius: var(--Border-Radius-S);
+        outline: var(--Border-Focus);
     }
 
     header p {

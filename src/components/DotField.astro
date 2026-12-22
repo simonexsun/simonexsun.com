@@ -1,37 +1,29 @@
 ---
-// Decorative dot grid, echoing the dots in the logo. The resting grid is CSS;
-// the canvas only draws the dots that light up around the pointer.
+// Decorative background: the logo's dot grid, scaled up. The resting dots are CSS; the canvas
+// tints the dots around the pointer that make up the logo's S. Under an element marked
+// data-dot-slot, the dots merge into one long slot, and the grid lines up with that element.
 ---
 
-<div class="dot-field" aria-hidden="true"><canvas></canvas></div>
+<div class="dot-field" aria-hidden="true">
+    <div class="dots"><div class="slot"></div></div>
+    <canvas></canvas>
+</div>
 
 <script>
-    // The canvas dots line up with the CSS grid.
-    const PITCH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--Size-Dot-Grid"));
-    const REST_RADIUS = 2.5;
-    const LIT_RADIUS = 3.5;
-    const LIT_ALPHA = 0.75;
+    // The logo is a 4 × 4 grid: "#" dots make up the S, "." dots stay pale.
+    const LOGO = [
+        ".#.#", //
+        "#...",
+        "..##",
+        "#.#.",
+    ];
+    const RADIUS = 0.41; // A share of the grid size: the dot's face, leaving its pressed-in edge visible.
     const FADE_MS = 125;
-    const REACH = 8; // In cells.
 
+    // A tinted dot fading in or out.
     type Dot = { col: number; row: number; level: number; target: number };
 
-    // Eight petals around an empty center, widening outward, as offsets from the pointer's cell.
-    const petals: { dx: number; dy: number; strength: number }[] = [];
-    for (let dy = -REACH; dy <= REACH; dy++) {
-        for (let dx = -REACH; dx <= REACH; dx++) {
-            const distance = Math.hypot(dx, dy);
-            const angle = Math.atan2(dy, dx);
-            const offAxis = angle - Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
-            const along = distance * Math.cos(offAxis);
-            const across = Math.abs(distance * Math.sin(offAxis));
-            if (along < 2.5 || along > 7.3) continue;
-            const halfWidth = 0.3 + ((along - 2.5) / 4.8) * 1.2;
-            if (across > halfWidth) continue;
-            const strength = Math.min(1, 0.4 + (along - 2.5) / 3) * (across > 0.6 ? 0.75 : 1);
-            petals.push({ dx, dy, strength });
-        }
-    }
+    const pixelScale = () => Math.min(devicePixelRatio, 2);
 
     function initDots(field: HTMLElement) {
         const canvas = field.querySelector("canvas")!;
@@ -39,14 +31,35 @@
         if (!context) return;
 
         const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-        const color = getComputedStyle(field).color;
+        const style = getComputedStyle(field);
+        const color = style.color;
+        const grid = parseFloat(style.getPropertyValue("--Size-Dot-Grid"));
+        const label = document.querySelector("[data-dot-slot]");
         const dots = new Map<string, Dot>();
-        let cell: { col: number; row: number } | null = null;
+        // Where the grid starts, and the slot, in pixels from the field's top left corner.
+        const origin = { x: 0, y: 0 };
+        const slot = { x: 0, y: 0, width: 0 };
+        let corner: { col: number; row: number } | null = null;
+        let scale = 0;
         let frame = 0;
         let last = 0;
 
-        function resize() {
-            const scale = Math.min(devicePixelRatio, 2);
+        function layout() {
+            const box = field.getBoundingClientRect();
+            // The grid is centered across the page, so an odd number of dots is centered too.
+            origin.x = ((box.width - grid) / 2) % grid;
+            if (label) {
+                const { top, height, width } = label.getBoundingClientRect();
+                const count = Math.ceil(width / grid);
+                slot.width = (count % 2 ? count : count + 1) * grid;
+                slot.x = (box.width - slot.width) / 2;
+                slot.y = Math.round(top - box.top + (height - grid) / 2);
+                origin.y = slot.y % grid;
+                field.style.setProperty("--slot-top", `${slot.y}px`);
+                field.style.setProperty("--slot-width", `${slot.width}px`);
+            }
+
+            scale = pixelScale();
             canvas.width = Math.round(field.clientWidth * scale);
             canvas.height = Math.round(field.clientHeight * scale);
             context!.setTransform(scale, 0, 0, scale, 0, 0);
@@ -57,17 +70,19 @@
         function draw() {
             context!.clearRect(0, 0, field.clientWidth, field.clientHeight);
             for (const { col, row, level } of dots.values()) {
-                context!.globalAlpha = level * LIT_ALPHA;
+                context!.globalAlpha = level;
                 context!.beginPath();
                 context!.arc(
-                    (col + 0.5) * PITCH,
-                    (row + 0.5) * PITCH,
-                    REST_RADIUS + (LIT_RADIUS - REST_RADIUS) * level,
+                    origin.x + (col + 0.5) * grid,
+                    origin.y + (row + 0.5) * grid,
+                    RADIUS * grid,
                     0,
                     Math.PI * 2
                 );
                 context!.fill();
             }
+            // The slot has no single dots to tint.
+            context!.clearRect(slot.x, slot.y, slot.width, grid);
         }
 
         function tick(now: number) {
@@ -86,19 +101,25 @@
             frame = settled ? 0 : requestAnimationFrame(tick);
         }
 
-        function light(next: { col: number; row: number } | null) {
-            if (next?.col === cell?.col && next?.row === cell?.row) return;
-            cell = next;
+        // Shows the S with its top left corner at this grid position.
+        function show(next: { col: number; row: number } | null) {
+            if (next?.col === corner?.col && next?.row === corner?.row) return;
+            corner = next;
+            // The window may have moved to a sharper screen.
+            if (scale !== pixelScale()) layout();
             for (const dot of dots.values()) dot.target = 0;
             if (next) {
-                for (const { dx, dy, strength } of petals) {
-                    const col = next.col + dx;
-                    const row = next.row + dy;
-                    const key = `${col},${row}`;
-                    const dot = dots.get(key);
-                    if (dot) dot.target = strength;
-                    else dots.set(key, { col, row, level: 0, target: strength });
-                }
+                LOGO.forEach((line, y) =>
+                    [...line].forEach((mark, x) => {
+                        if (mark !== "#") return;
+                        const col = next.col + x;
+                        const row = next.row + y;
+                        const key = `${col},${row}`;
+                        const dot = dots.get(key);
+                        if (dot) dot.target = 1;
+                        else dots.set(key, { col, row, level: 0, target: 1 });
+                    })
+                );
             }
             if (!frame) {
                 last = performance.now();
@@ -110,13 +131,26 @@
             "pointermove",
             (event) => {
                 if (event.pointerType === "touch" || reducedMotion.matches) return;
-                light({ col: Math.floor(event.clientX / PITCH), row: Math.floor(event.clientY / PITCH) });
+                // Centered on the pointer, as closely as the grid allows.
+                const half = LOGO.length / 2;
+                const box = field.getBoundingClientRect();
+                show({
+                    col: Math.round((event.clientX - box.left - origin.x) / grid) - half,
+                    row: Math.round((event.clientY - box.top - origin.y) / grid) - half,
+                });
             },
             { passive: true }
         );
-        document.documentElement.addEventListener("pointerleave", () => light(null));
-        reducedMotion.addEventListener("change", () => light(null));
-        new ResizeObserver(resize).observe(field);
+        document.documentElement.addEventListener("pointerleave", () => show(null));
+        reducedMotion.addEventListener("change", () => show(null));
+
+        // The label moves when the page or the content above it changes size, and grows with its text.
+        const observer = new ResizeObserver(layout);
+        observer.observe(field);
+        if (label) {
+            observer.observe(label);
+            observer.observe(label.parentElement!);
+        }
     }
 
     document.querySelectorAll<HTMLElement>(".dot-field").forEach(initDots);
@@ -124,17 +158,46 @@
 
 <style>
     .dot-field {
-        position: fixed;
+        /* Scrolls with the page, so the slot stays under its label. */
+        position: absolute;
         inset: 0;
         z-index: -1;
         pointer-events: none;
-        color: var(--Color-Accent);
+        color: var(--Color-Accent-Light);
+    }
+
+    .dots {
+        position: absolute;
+        inset: 0;
         background: var(--Pattern-Dots);
+        background-position: center var(--slot-top, 0);
+        background-size: var(--Size-Dot-Grid) var(--Size-Dot-Grid);
         /* Quieter behind the cards, fuller toward the top and bottom. */
         mask-image: var(--Pattern-Dots-Fade);
     }
 
+    /* Covers a run of dots with one long dot. */
+    .slot {
+        position: absolute;
+        top: var(--slot-top, 0);
+        left: calc(50% - var(--slot-width, 0px) / 2);
+        width: var(--slot-width, 0);
+        height: var(--Size-Dot-Grid);
+        background: var(--Color-Background-Page);
+        overflow: hidden;
+    }
+
+    .slot::before {
+        content: "";
+        position: absolute;
+        inset: calc((var(--Size-Dot-Grid) - var(--Size-Dot)) / 2);
+        border-radius: var(--Border-Radius-Full);
+        background: var(--Color-Dot-Face);
+        box-shadow: var(--Shadow-Dot);
+    }
+
     canvas {
+        position: relative;
         display: block;
         width: 100%;
         height: 100%;

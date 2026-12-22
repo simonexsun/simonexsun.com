@@ -9,12 +9,16 @@
 :root {
   /* Color: one accent, one gray scale. */
   --Color-Accent: #cf3622;
+  --Color-Accent-Light: #ecafa7; /* The accent at 40% on white. */
   --Color-Background-Card: #fff;
-  --Color-Background: #f9f9f9; /* Quiet fill: footer, card header, image placeholder. */
+  --Color-Background: #f9f9f9; /* Quiet fill: card header, image placeholder. */
   --Color-Background-Page: #f3f3f3; /* Homepage, and highlighted rows on a card. */
   --Color-Background-Glass: rgb(255 255 255 / 0.1);
   --Color-Background-Glass-Hover: rgb(255 255 255 / 0.6);
   --Color-Dot: #d0d0d0;
+  --Color-Dot-Face: #e6e6e6;
+  --Color-Dot-Shadow: #b0b0b0;
+  --Color-Dot-Highlight: #fff;
 
   --Text-Neutral-Primary: #333;
   --Text-Neutral-Secondary: #5a5a5a;
@@ -62,7 +66,8 @@
   --Size-Card: 480px;
   --Size-Embed: 400px;
   --Size-Embed-Tall: min(720px, 85vh);
-  --Size-Dot-Grid: 20px;
+  --Size-Dot-Grid: 40px;
+  --Size-Dot: calc(var(--Size-Dot-Grid) * 0.82);
   --Size-Leader: 2px;
 
   /* Border and corners */
@@ -78,15 +83,32 @@
   /* Effects */
   --Shadow-Bar: 0 1px 4px rgb(0 0 0 / 0.1);
   --Shadow-Card: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 28px -8px rgb(0 0 0 / 0.12);
+  /* The edge of a pressed-in dot, for longer shapes. Matches --Pattern-Dots. */
+  --Shadow-Dot: -1.2px -0.4px 1px var(--Color-Dot-Shadow), 1.6px 0.4px 1px var(--Color-Dot-Highlight);
   --Blur: 10px;
   --Filter-Logo: brightness(0.93); /* Keeps the logo's pale X visible on gray. */
   --Opacity-Dim: 0.7;
   --Opacity-Faint: 0.5;
   --Pattern-Leader: radial-gradient(circle at 1px 1px, var(--Color-Dot) 1px, transparent 1.2px) 0 0 /
     5px var(--Size-Leader);
-  --Pattern-Dots: radial-gradient(circle at center, var(--Color-Dot) 2.25px, transparent 2.75px) 0 0 /
-    var(--Size-Dot-Grid) var(--Size-Dot-Grid);
-  --Pattern-Dots-Fade: linear-gradient(#000 0%, rgb(0 0 0 / 0.4) 40%, rgb(0 0 0 / 0.4) 60%, #000 100%);
+  /* The logo's pressed-in dots: a face over a shadow on its left and a highlight on its right. */
+  --Pattern-Dots:
+    radial-gradient(
+      circle at 50% 50%,
+      var(--Color-Dot-Face) calc(var(--Size-Dot-Grid) * 0.4),
+      transparent calc(var(--Size-Dot-Grid) * 0.42)
+    ),
+    radial-gradient(
+      circle at 47% 49%,
+      var(--Color-Dot-Shadow) calc(var(--Size-Dot-Grid) * 0.4),
+      transparent calc(var(--Size-Dot-Grid) * 0.44)
+    ),
+    radial-gradient(
+      circle at 54% 51%,
+      var(--Color-Dot-Highlight) calc(var(--Size-Dot-Grid) * 0.41),
+      transparent calc(var(--Size-Dot-Grid) * 0.45)
+    );
+  --Pattern-Dots-Fade: linear-gradient(#000 0%, rgb(0 0 0 / 0.6) 40%, rgb(0 0 0 / 0.6) 60%, #000 100%);
 
   /* Motion */
   --Duration-Fast: 0.2s;
