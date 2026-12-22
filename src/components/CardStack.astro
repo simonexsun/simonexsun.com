@@ -1,0 +1,677 @@
+---
+import type { CollectionEntry } from "astro:content";
+import AboutCard from "./AboutCard.astro";
+import ProjectCard from "./ProjectCard.astro";
+
+interface Props {
+    projects: CollectionEntry<"projects">[];
+}
+
+const { projects } = Astro.props;
+const labels = ["About Simone", ...projects.map((project) => project.data.title)];
+---
+
+<section class="card-stack" aria-label="About Simone and selected work">
+    <!-- The header on other pages links to #about and #work, which bring those cards to the front. -->
+    <div class="deck">
+        <ol class="stack" role="list">
+            <li id="about" data-pos="0" data-label={labels[0]}>
+                <div class="content">
+                    <AboutCard experience={projects.map((project) => ({
+                        id: project.id,
+                        company: project.data.card?.company ?? String(project.data.client ?? project.data.title),
+                        role: project.data.card?.role ?? String(project.data.role ?? ""),
+                        years: project.data.card?.years ?? String(new Date(project.data.date as string).getUTCFullYear()),
+                    }))} />
+                </div>
+            </li>
+            {projects.map((project, i) => (
+                <li id={i === 0 ? "work" : undefined} data-pos={i + 1} data-label={labels[i + 1]}>
+                    <div class="content"><ProjectCard project={project} /></div>
+                </li>
+            ))}
+        </ol>
+        {projects.length > 0 && (
+            <nav class="pager" aria-label="Choose a card" data-dot-column>
+                {labels.map((label, i) => (
+                    <button type="button" aria-label={label} title={label} aria-current={i === 0 ? "true" : undefined} />
+                ))}
+            </nav>
+        )}
+    </div>
+
+    <!-- Runs before first paint so the plain list never flashes. Without JS the cards stay a list. -->
+    <script is:inline>
+        (() => {
+            const root = document.currentScript.closest(".card-stack");
+            root.classList.add("is-stacked");
+            const cards = [...root.querySelectorAll(".stack > li")];
+            const linked = cards.findIndex(({ id }) => id && `#${id}` === location.hash);
+            // Coming back from a case study shows the card it was opened from.
+            const first = cards[history.state?.card] ? history.state.card : Math.max(linked, 0);
+            cards.forEach((card, i) => {
+                // Stacked cards sit at an offset, so the script below scrolls to them instead of the browser.
+                if (card.id) card.dataset.hash = `#${card.id}`;
+                card.removeAttribute("id");
+                const pos = (i - first + cards.length) % cards.length;
+                card.dataset.pos = pos;
+                card.inert = pos > 0;
+            });
+        })();
+    </script>
+
+    {projects.length > 0 && (
+        <button type="button" class="next" data-dot-slot>
+            <span class="label">
+                Swipe to see work
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M5 5l3-3 3 3M5 11l3 3 3-3" /></svg>
+            </span>
+            <span class="label label-last">
+                Swipe to learn about me
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M4 10l4 4 4-4" /></svg>
+            </span>
+        </button>
+    )}
+    <p class="visually-hidden" aria-live="polite" data-status></p>
+</section>
+
+<script>
+    const MOUSE_SLOP = 5; // Movement up to this far is still a click.
+    const TOUCH_SLOP = 10; // Fingers slip more, so a tap gets more room.
+    const SWIPE_DISTANCE = 50; // How far a drag must go to change the card.
+    const WHEEL_DISTANCE = 30;
+    const WHEEL_SLOP = 6; // Fingers wobble at the start of a swipe, so wait this far before picking a direction.
+    const MAX_FOLLOW = 100; // The card trails the pointer, up to this far.
+    const ABOVE = "translateY(-100px) rotate(3deg)"; // Where a card coming back starts.
+
+    // Up and right bring the next card, down brings back the previous one.
+    type Direction = "up" | "right" | "down";
+
+    type Drag = {
+        x: number;
+        y: number;
+        state: "pressed" | "swiping" | "ignored";
+        direction: Direction;
+        distance: number;
+    };
+
+    const roomBelow = () => {
+        const page = document.documentElement;
+        return page.scrollHeight - page.clientHeight - window.scrollY;
+    };
+    // On a small screen the page scrolls first; at its edge, the same movement changes the card.
+    const canScroll = (direction: Direction) =>
+        (direction === "up" && roomBelow() > 1) || (direction === "down" && window.scrollY > 1);
+
+    // While pinch-zoomed, dragging and scrolling move around the page instead.
+    const isZoomed = () => (window.visualViewport?.scale ?? 1) > 1.01;
+
+    function initStack(root: HTMLElement) {
+        const stack = root.querySelector<HTMLElement>(".stack")!;
+        const cards = [...stack.querySelectorAll<HTMLElement>(":scope > li")];
+        const status = root.querySelector<HTMLElement>("[data-status]")!;
+        const nextButton = root.querySelector<HTMLButtonElement>(".next")!;
+        const pages = [...root.querySelectorAll<HTMLButtonElement>(".pager button")];
+        const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+        if (cards.length < 2) return;
+
+        let index = cards.findIndex((card) => card.dataset.pos === "0");
+        let running: Animation[] = [];
+        let drag: Drag | null = null;
+        const neighbor = (step: 1 | -1) => (index + step + cards.length) % cards.length;
+
+        function updateControls() {
+            // After the last card, the stack comes back around to About.
+            nextButton.toggleAttribute("data-last", index === cards.length - 1);
+            pages.forEach((page, i) => {
+                if (i === index) page.setAttribute("aria-current", "true");
+                else page.removeAttribute("aria-current");
+            });
+        }
+        updateControls();
+
+        // Drops any animation or drag in progress, leaving every card at its place in the stack.
+        function settle() {
+            running.forEach((animation) => animation.cancel());
+            running = [];
+            for (const card of cards) {
+                delete card.dataset.moving;
+                card.style.transform = "";
+                card.style.opacity = "";
+            }
+        }
+
+        function change(direction: Direction, offset = 0, target = neighbor(direction === "down" ? -1 : 1)) {
+            const back = direction === "down";
+            const outgoing = cards[index];
+            const incoming = cards[target];
+            const hadFocus = outgoing.contains(document.activeElement);
+            // Continue from wherever the card was dragged to.
+            const from = (back ? incoming : outgoing).style.transform;
+            const fromOpacity = incoming.style.opacity || "0";
+            settle();
+            drag = null; // The wheel or a key can change the card mid-drag; letting go must not change it again.
+
+            index = cards.indexOf(incoming);
+            cards.forEach((card, i) => {
+                const pos = (i - index + cards.length) % cards.length;
+                card.dataset.pos = String(pos);
+                card.inert = pos !== 0;
+            });
+            if (hadFocus) incoming.querySelector("a")?.focus({ preventScroll: true });
+            // Remembers the card for when the page is loaded again. Once swiped away from, a linked card can
+            // be linked to again.
+            const hash = location.hash === incoming.dataset.hash ? location.hash : "";
+            history.replaceState({ ...history.state, card: index }, "", location.pathname + location.search + hash);
+            updateControls();
+            status.textContent = `Card ${index + 1} of ${cards.length}: ${incoming.dataset.label}`;
+
+            if (reducedMotion.matches) {
+                running.push(incoming.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 }));
+                return;
+            }
+
+            if (back) {
+                // The previous card slides back down onto the stack.
+                incoming.dataset.moving = "back";
+                const slide = incoming.animate(
+                    [
+                        { transform: from || ABOVE, opacity: fromOpacity },
+                        { opacity: 1, offset: 0.3 },
+                        { transform: "none", opacity: 1 },
+                    ],
+                    { duration: 500, easing: "cubic-bezier(.22, 1, .36, 1)" }
+                );
+                slide.onfinish = () => delete incoming.dataset.moving;
+                running.push(slide);
+                return;
+            }
+
+            // The front card slides off behind the next one.
+            const distance = offset + 60;
+            const away = direction === "right" ? `translateX(${distance}px)` : `translateY(${-distance}px)`;
+            outgoing.dataset.moving = "";
+            const slide = outgoing.animate(
+                [
+                    { transform: from || "none", opacity: 1 },
+                    { transform: `${away} rotate(3deg)`, opacity: 0 },
+                ],
+                { duration: 400, easing: "cubic-bezier(.3, 0, .8, .6)" }
+            );
+            slide.onfinish = () => {
+                delete outgoing.dataset.moving;
+                // In a short stack the card goes back to a visible place, so ease it in.
+                if (Number(outgoing.dataset.pos) < 3) {
+                    running.push(outgoing.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }));
+                }
+            };
+            running.push(slide);
+        }
+
+        nextButton.addEventListener("click", () => change("up"));
+        pages.forEach((page, target) =>
+            page.addEventListener("click", () => {
+                if (target !== index) change(target < index ? "down" : "up", 0, target);
+            })
+        );
+
+        // Touch swipe or mouse drag. A swipe left is left to the browser.
+        let moved = false; // The pointer went too far for a click.
+        let dragged = false;
+
+        // Moves the front card with the pointer, or pulls the previous card down from above.
+        function follow({ direction, distance }: Drag) {
+            const offset = Math.min(Math.max(0, distance) * 0.6, MAX_FOLLOW);
+            if (reducedMotion.matches) return offset;
+            if (direction === "down") {
+                const left = 1 - offset / MAX_FOLLOW;
+                const card = cards[neighbor(-1)];
+                card.dataset.moving = "back";
+                card.style.transform = `translateY(${-100 * left}px) rotate(${3 * left}deg)`;
+                card.style.opacity = String(Math.min(1, (1 - left) * 4));
+            } else {
+                const card = cards[index];
+                card.dataset.moving = "";
+                const shift = direction === "right" ? `translateX(${offset}px)` : `translateY(${-offset}px)`;
+                card.style.transform = `${shift} rotate(${offset * 0.015}deg)`;
+            }
+            return offset;
+        }
+
+        // Puts the card back after a drag that was too short.
+        function endDrag() {
+            if (drag?.state === "swiping") {
+                const card = cards[neighbor(-1)];
+                const { transform, opacity } = card.style;
+                settle();
+                if (drag.direction === "down" && transform) {
+                    card.dataset.moving = "back";
+                    const slide = card.animate([{ transform, opacity }, { transform: ABOVE, opacity: 0 }], 200);
+                    slide.onfinish = () => delete card.dataset.moving;
+                    running.push(slide);
+                }
+            }
+            drag = null;
+        }
+
+        // Listens on the whole section, since the button says to swipe too.
+        root.addEventListener("pointerdown", (event) => {
+            if (!event.isPrimary) return;
+            moved = dragged = false;
+            // Control-click opens the context menu on a Mac.
+            if (event.button !== 0 || event.ctrlKey || isZoomed()) return;
+            drag = { x: event.clientX, y: event.clientY, state: "pressed", direction: "up", distance: 0 };
+        });
+
+        // A second finger means a pinch, even when it lands outside the cards.
+        window.addEventListener("pointerdown", (event) => {
+            if (!event.isPrimary) endDrag();
+        });
+
+        window.addEventListener("pointermove", (event) => {
+            if (!drag || drag.state === "ignored" || !event.isPrimary) return;
+            // The release can go missing, for example into a menu.
+            if (event.pointerType === "mouse" && !(event.buttons & 1)) return endDrag();
+            const dx = event.clientX - drag.x;
+            const dy = event.clientY - drag.y;
+            if (drag.state === "pressed") {
+                if (Math.hypot(dx, dy) < (event.pointerType === "mouse" ? MOUSE_SLOP : TOUCH_SLOP)) return;
+                moved = true;
+                const sideways = Math.abs(dx) > Math.abs(dy);
+                drag.direction = sideways ? "right" : dy < 0 ? "up" : "down";
+                const scrolls = event.pointerType !== "mouse" && canScroll(drag.direction);
+                if ((sideways && dx < 0) || scrolls) {
+                    drag.state = "ignored";
+                    return;
+                }
+                drag.state = "swiping";
+                settle();
+            }
+            drag.distance = drag.direction === "right" ? dx : drag.direction === "up" ? -dy : dy;
+            follow(drag);
+        });
+
+        window.addEventListener("pointerup", (event) => {
+            if (!event.isPrimary) return;
+            if (moved) {
+                // Ignore the click that follows a drag, but not later ones.
+                moved = false;
+                dragged = true;
+                setTimeout(() => (dragged = false), 50);
+            }
+            if (drag?.state !== "swiping" || drag.distance < SWIPE_DISTANCE) return endDrag();
+            const { direction } = drag;
+            change(direction, follow(drag));
+        });
+        window.addEventListener("pointercancel", endDrag);
+
+        // Safari picks scrolling or swiping on the very first movement, so tell it beforehand which touches
+        // are the page's own. Zoomed in, all of them are.
+        function updateTouch() {
+            const page = document.documentElement;
+            const scrolls = page.scrollHeight - page.clientHeight > 1;
+            root.dataset.touch = isZoomed() ? "page" : scrolls ? "scroll" : "swipe";
+        }
+        new ResizeObserver(updateTouch).observe(root);
+        window.addEventListener("resize", updateTouch);
+        window.visualViewport?.addEventListener("resize", updateTouch);
+
+        // Where the page does scroll, stop it moving or refreshing under a swipe that has started.
+        root.addEventListener(
+            "touchmove",
+            (event) => {
+                if (drag?.state === "swiping" && event.cancelable) event.preventDefault();
+            },
+            { passive: false }
+        );
+        stack.addEventListener("dragstart", (event) => event.preventDefault());
+        root.addEventListener(
+            "click",
+            (event) => {
+                if (!dragged) return;
+                event.preventDefault();
+                event.stopPropagation();
+            },
+            true
+        );
+
+        // Two-finger trackpad swipe, or mouse wheel: one card per gesture. With natural scrolling, fingers
+        // moving up give a positive deltaY and fingers moving right give a negative deltaX.
+        const wheel = {
+            at: 0,
+            x: 0,
+            y: 0,
+            low: 0,
+            changedAt: 0,
+            direction: "up" as Direction,
+            mode: "idle" as "idle" | "pending" | "ignored" | "swipe" | "done",
+        };
+        window.addEventListener(
+            "wheel",
+            (event) => {
+                if (event.ctrlKey || isZoomed()) return;
+                const now = event.timeStamp;
+                const gap = now - wheel.at;
+                const unit = event.deltaMode === 1 ? 16 : 1;
+                const deltaX = event.deltaX * unit;
+                const deltaY = event.deltaY * unit;
+                const size = Math.max(Math.abs(deltaX), Math.abs(deltaY));
+                const sideways = Math.abs(deltaX) > Math.abs(deltaY);
+                const direction: Direction = sideways ? "right" : deltaY > 0 ? "up" : "down";
+                const onCards = root.contains(event.target as Node);
+                wheel.at = now;
+
+                // Trackpad momentum fades out after a swipe, so a sharp rise from its low point is a new
+                // swipe. So is a turn from up to down, or back.
+                const pushedAgain =
+                    wheel.mode === "done" && now - wheel.changedAt > 400 && size >= 30 && size > wheel.low * 4;
+                const turned =
+                    wheel.mode !== "pending" &&
+                    !sideways &&
+                    wheel.direction !== "right" &&
+                    direction !== wheel.direction &&
+                    size >= 10;
+                if (gap > 200 || pushedAgain || turned) {
+                    // Slow notches of a mouse wheel arrive far apart, so let them add up.
+                    const unfinished = wheel.mode === "pending" || wheel.mode === "swipe";
+                    const sameWay = sideways ? deltaX * wheel.x > 0 : deltaY * wheel.y > 0;
+                    if (turned || !unfinished || !sameWay || gap > 1000) wheel.x = wheel.y = 0;
+                    wheel.mode = "pending";
+                }
+
+                if (wheel.mode === "ignored") return;
+                if (wheel.mode === "done") {
+                    event.preventDefault();
+                    wheel.low = Math.min(wheel.low, size);
+                    return;
+                }
+
+                wheel.x += deltaX;
+                wheel.y += deltaY;
+                if (wheel.mode === "pending") {
+                    if (Math.max(Math.abs(wheel.x), Math.abs(wheel.y)) < WHEEL_SLOP) {
+                        // Hold off the browser's own response, unless this can only be meant for the page.
+                        if (sideways ? onCards && deltaX < 0 : onCards || !canScroll(direction)) event.preventDefault();
+                        return;
+                    }
+                    const across = Math.abs(wheel.x) > Math.abs(wheel.y);
+                    wheel.direction = across ? "right" : wheel.y > 0 ? "up" : "down";
+                    // Swiping right away from the cards still goes back in browser history.
+                    const ignored = across ? wheel.x > 0 || !onCards : canScroll(wheel.direction);
+                    wheel.mode = ignored ? "ignored" : "swipe";
+                    if (ignored) return;
+                }
+
+                event.preventDefault();
+                const distance =
+                    wheel.direction === "right" ? -wheel.x : wheel.direction === "up" ? wheel.y : -wheel.y;
+                if (distance < WHEEL_DISTANCE) return;
+                wheel.mode = "done";
+                wheel.changedAt = now;
+                wheel.low = size;
+                change(wheel.direction);
+            },
+            { passive: false }
+        );
+
+        // Keyboard equivalents. Like swiping, the arrows scroll a small screen first.
+        const keys: Record<string, Direction> = { ArrowUp: "up", ArrowRight: "right", ArrowDown: "down" };
+        window.addEventListener("keydown", (event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            const direction = keys[event.key];
+            if (!direction) return;
+            // The keys scroll the opposite way to a finger.
+            if (direction === "up" && window.scrollY > 1) return;
+            if (direction === "down" && roomBelow() > 1) return;
+            event.preventDefault();
+            // Holding a key scrolls the page, but each card takes a fresh press.
+            if (!event.repeat) change(direction);
+        });
+
+        window.addEventListener("hashchange", () => {
+            // Going back to the plain address shows the card that was in front there.
+            const target = location.hash
+                ? cards.findIndex(({ dataset }) => dataset.hash === location.hash)
+                : (history.state?.card ?? 0);
+            if (target < 0) return;
+            if (location.hash) stack.scrollIntoView();
+            if (target === index) return;
+            change(target < index ? "down" : "up", 0, target);
+        });
+    }
+
+    document.querySelectorAll<HTMLElement>(".card-stack").forEach(initStack);
+</script>
+
+<style>
+    .card-stack {
+        width: 100%;
+        max-width: var(--Size-Card);
+        margin: 0 auto;
+    }
+
+    /* Cards. Without JS this is a plain list. */
+    .stack {
+        display: grid;
+        gap: var(--Space-24);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .stack,
+    .stack > li {
+        scroll-margin-top: var(--Space-16);
+    }
+
+    .stack > li {
+        min-width: 0;
+        border: var(--Border-Default);
+        border-radius: var(--Border-Radius-L);
+        background: var(--Color-Background-Card);
+        box-shadow: var(--Shadow-Card);
+        overflow: hidden;
+    }
+
+    .content {
+        height: 100%;
+    }
+
+    /* Stacked: every card shares one grid cell, so they all match the tallest. */
+    .is-stacked .stack {
+        margin-bottom: var(--Space-32); /* Room for the two cards peeking out. */
+        user-select: none;
+        -webkit-user-select: none;
+        cursor: grab;
+    }
+
+    .is-stacked .stack > li {
+        --rank: 3;
+        grid-area: 1 / 1;
+        z-index: 0;
+        transform: translateY(calc(var(--Space-16) * var(--rank))) scale(calc(1 - 0.06 * var(--rank)));
+        transform-origin: 50% 100%;
+        opacity: 0;
+        transition:
+            transform var(--Duration-Card) var(--Ease-Out),
+            opacity var(--Duration-Slow) ease;
+    }
+
+    .is-stacked .stack > [data-pos="0"] { --rank: 0; z-index: 4; opacity: 1; }
+    .is-stacked .stack > [data-pos="1"] { --rank: 1; z-index: 2; opacity: 1; }
+    .is-stacked .stack > [data-pos="2"] { --rank: 2; z-index: 1; opacity: 1; }
+
+    /* On top while dragged; once released, the next card comes to the front and this one slides out behind it. */
+    .is-stacked .stack > [data-moving] { transition: none; }
+    .is-stacked .stack > [data-moving]:not([data-pos="0"]) { z-index: 3; }
+    .is-stacked .stack > [data-moving="back"][data-pos] { z-index: 5; }
+
+    .is-stacked .content {
+        opacity: var(--Opacity-Faint);
+        transition: opacity var(--Duration-Card) var(--Ease-Out);
+    }
+
+    .is-stacked [data-pos="0"] > .content { opacity: 1; }
+    .is-stacked [data-pos="1"] > .content { opacity: var(--Opacity-Dim); }
+    .is-stacked .stack > [data-moving] > .content { opacity: 1; transition: none; }
+
+    /* One finger swipes the cards, except along the page's own scroll. Pinching always zooms. */
+    [data-touch="swipe"] {
+        touch-action: pinch-zoom;
+    }
+
+    [data-touch="scroll"] {
+        touch-action: pan-y pinch-zoom;
+    }
+
+    /* Safari's link preview would take over a slow swipe that starts on a link. */
+    [data-touch="swipe"],
+    [data-touch="scroll"] {
+        -webkit-touch-callout: none;
+    }
+
+    .deck {
+        position: relative;
+    }
+
+    /* The plain list has no next card. */
+    .next,
+    .pager {
+        display: none;
+    }
+
+    /* One hole per card, in the first column of dots clear of the cards. DotField measures the snap. */
+    @media (min-width: 601px) {
+        .is-stacked .pager {
+            position: absolute;
+            top: calc(50% + var(--Space-16)); /* The middle of the stack, with the cards peeking out. */
+            right: calc(100% + var(--Space-24));
+            display: grid;
+            translate: var(--snap-x, 0) calc(-50% + var(--snap-y, 0px));
+        }
+    }
+
+    .pager button {
+        position: relative;
+        width: var(--Size-Dot-Grid);
+        height: var(--Size-Dot-Grid);
+        padding: 0;
+        border: 0;
+        border-radius: var(--Border-Radius-Full);
+        background: none;
+        cursor: pointer;
+    }
+
+    /* The hole, stronger than the background's, and the gray that fills it for the current card or on hover. */
+    .pager button::before,
+    .pager button::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+
+    .pager button::before {
+        background: var(--Pattern-Dots);
+        opacity: var(--Opacity-Hint);
+    }
+
+    .pager button::after {
+        inset: calc((var(--Size-Dot-Grid) - var(--Size-Dot)) / 2);
+        border-radius: var(--Border-Radius-Full);
+        background: var(--Color-Dot);
+        opacity: 0;
+        transition: opacity var(--Duration-Fast) ease;
+    }
+
+    .pager button[aria-current]::after {
+        inset: calc((var(--Size-Dot-Grid) - var(--Size-Dot-Current)) / 2);
+        opacity: var(--Opacity-Strong);
+    }
+
+    @media (hover: hover) {
+        .pager button:not([aria-current]):hover::after {
+            opacity: var(--Opacity-Hint);
+        }
+    }
+
+    .pager button:focus-visible {
+        outline: var(--Border-Focus);
+    }
+
+    @media (forced-colors: active) {
+        .pager button::after {
+            border: var(--Border-Default);
+            opacity: 1;
+        }
+
+        .pager button[aria-current]::after {
+            background: Highlight;
+            forced-color-adjust: none;
+        }
+    }
+
+    .is-stacked .next {
+        display: grid;
+        place-items: center;
+        width: fit-content;
+        min-height: calc(var(--Size-Dot-Slot) - var(--Size-Dot-Grid) + var(--Size-Dot)); /* As tall as the slot looks. */
+        margin: var(--Space-48) auto 0; /* Overlaps the room left for the cards peeking out. */
+        padding: var(--Space-12);
+        border: 0;
+        border-radius: var(--Border-Radius-Full);
+        background: none;
+        color: var(--Text-Neutral-Secondary);
+        font-family: inherit;
+        font-size: var(--Font-Size-S);
+        font-weight: var(--Font-Weight-Light);
+        line-height: var(--Line-Height-None);
+        cursor: pointer;
+        transition: color var(--Duration-Fast) ease;
+    }
+
+    /* Both labels share one spot, so the slot fits the longer one and never changes width. */
+    .label {
+        grid-area: 1 / 1;
+        display: flex;
+        align-items: center;
+        gap: var(--Space-8);
+        white-space: nowrap;
+    }
+
+    .next[data-last] .label:not(.label-last),
+    .next:not([data-last]) .label-last {
+        visibility: hidden;
+    }
+
+    .label svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: var(--Border-Width);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* On touch screens the hover color would stick after a tap. */
+    @media (hover: hover) {
+        .is-stacked .next:hover {
+            color: var(--Text-Neutral-Primary); /* The slot behind it lights up instead. */
+        }
+    }
+
+    .next:focus-visible {
+        outline: var(--Border-Focus);
+    }
+
+    @media (max-height: 760px) {
+        .is-stacked .next {
+            margin-top: var(--Space-40);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .is-stacked .stack > li,
+        .is-stacked .content {
+            transition: none;
+        }
+    }
+</style>

@@ -1,0 +1,39 @@
+---
+// A framed, interactive page. Anything inside the tag shows above it.
+interface Props {
+    src: string;
+    title: string;
+    tall?: boolean;
+}
+
+const { src, title, tall = false } = Astro.props;
+---
+
+<div class="embed">
+    <slot />
+    <iframe class:list={{ tall }} src={src} title={title} loading="lazy" allow="fullscreen"></iframe>
+</div>
+
+<style>
+    .embed {
+        display: flex;
+        flex-direction: column;
+        gap: var(--Space-16);
+    }
+
+    .embed :global(p) {
+        margin: 0;
+    }
+
+    iframe {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        height: var(--Size-Embed);
+        border: var(--Border-Default);
+    }
+
+    .tall {
+        height: var(--Size-Embed-Tall);
+    }
+</style>

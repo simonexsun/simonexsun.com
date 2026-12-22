@@ -1,0 +1,252 @@
+---
+// Decorative background: the logo's dot grid, scaled up. The resting dots are CSS; the canvas
+// tints the dots around the pointer that make up the logo's S. Under an element marked
+// data-dot-slot, the dots merge into one long slot, and the grid lines up with that element. Hovering
+// the element tints the slot instead of the S. An element marked data-dot-column moves onto the nearest
+// column of dots to its left.
+---
+
+<div class="dot-field" aria-hidden="true">
+    <div class="dots"><div class="slot"></div></div>
+    <canvas></canvas>
+</div>
+
+<script>
+    // The logo is a 4 × 4 grid: "#" dots make up the S, "." dots stay pale.
+    const LOGO = [
+        ".#.#", //
+        "#...",
+        "..##",
+        "#.#.",
+    ];
+    const FADE_MS = 125;
+
+    // A tint fading in or out.
+    type Tint = { level: number; target: number };
+    type Dot = Tint & { col: number; row: number };
+
+    const pixelScale = () => Math.min(devicePixelRatio, 2);
+
+    function initDots(field: HTMLElement) {
+        const canvas = field.querySelector("canvas")!;
+        const context = canvas.getContext("2d");
+        if (!context) return;
+
+        const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+        const style = getComputedStyle(field);
+        const color = style.color;
+        const grid = parseFloat(style.getPropertyValue("--Size-Dot-Grid"));
+        const size = parseFloat(style.getPropertyValue("--Size-Dot"));
+        const label = document.querySelector<HTMLElement>("[data-dot-slot]");
+        const column = document.querySelector<HTMLElement>("[data-dot-column]");
+        const slotShape = field.querySelector<HTMLElement>(".slot")!;
+        const dots = new Map<string, Dot>();
+        // Where the grid starts, and the slot, in pixels from the field's top left corner.
+        const origin = { x: 0, y: 0 };
+        const slot = { x: 0, y: 0, width: 0, height: 0, level: 0, target: 0 };
+        let corner: { col: number; row: number } | null = null;
+        let scale = 0;
+        let frame = 0;
+        let last = 0;
+
+        function layout() {
+            const box = field.getBoundingClientRect();
+            // The grid is centered across the page, so an odd number of dots is centered too.
+            origin.x = ((box.width - grid) / 2) % grid;
+            if (label) {
+                const { top, height, width } = label.getBoundingClientRect();
+                const count = Math.ceil(width / grid);
+                slot.width = (count % 2 ? count : count + 1) * grid;
+                slot.x = (box.width - slot.width) / 2;
+                slot.height = slotShape.offsetHeight;
+                slot.y = Math.round(top - box.top + (height - slot.height) / 2);
+                origin.y = slot.y % grid;
+                field.style.setProperty("--slot-top", `${slot.y}px`);
+                field.style.setProperty("--slot-width", `${slot.width}px`);
+            }
+
+            if (column) {
+                column.style.setProperty("--snap-x", "0px");
+                column.style.setProperty("--snap-y", "0px");
+                const { left, top } = column.getBoundingClientRect();
+                const x = (left - box.left - origin.x) / grid;
+                const y = (top - box.top - origin.y) / grid;
+                column.style.setProperty("--snap-x", `${(Math.floor(x + 0.01) - x) * grid}px`);
+                column.style.setProperty("--snap-y", `${(Math.round(y) - y) * grid}px`);
+            }
+
+            scale = pixelScale();
+            canvas.width = Math.round(field.clientWidth * scale);
+            canvas.height = Math.round(field.clientHeight * scale);
+            context!.setTransform(scale, 0, 0, scale, 0, 0);
+            context!.fillStyle = color;
+            context!.strokeStyle = color;
+            context!.lineWidth = slot.height - (grid - size); // Leaves the usual gap around the slot.
+            context!.lineCap = "round";
+            draw();
+        }
+
+        function draw() {
+            context!.clearRect(0, 0, field.clientWidth, field.clientHeight);
+            for (const { col, row, level } of dots.values()) {
+                context!.globalAlpha = level;
+                context!.beginPath();
+                context!.arc(
+                    origin.x + (col + 0.5) * grid,
+                    origin.y + (row + 0.5) * grid,
+                    size / 2,
+                    0,
+                    Math.PI * 2
+                );
+                context!.fill();
+            }
+            // The slot has no single dots to tint.
+            context!.clearRect(slot.x, slot.y, slot.width, slot.height);
+            if (slot.level > 0) {
+                context!.globalAlpha = slot.level;
+                context!.beginPath();
+                context!.moveTo(slot.x + slot.height / 2, slot.y + slot.height / 2);
+                context!.lineTo(slot.x + slot.width - slot.height / 2, slot.y + slot.height / 2);
+                context!.stroke();
+            }
+        }
+
+        function tick(now: number) {
+            // The first frame's timestamp can be earlier than `last`, so never step backward.
+            const change = Math.max(0, Math.min(now - last, 50)) / FADE_MS;
+            last = now;
+            const fade = (tint: Tint) => {
+                const gap = tint.target - tint.level;
+                tint.level += Math.sign(gap) * Math.min(Math.abs(gap), change);
+                return tint.level === tint.target;
+            };
+            let settled = fade(slot);
+            for (const [key, dot] of dots) {
+                if (!fade(dot)) settled = false;
+                else if (dot.target === 0) dots.delete(key);
+            }
+            draw();
+            // Nothing runs while the dots are at rest.
+            frame = settled ? 0 : requestAnimationFrame(tick);
+        }
+
+        function start() {
+            if (frame) return;
+            last = performance.now();
+            frame = requestAnimationFrame(tick);
+        }
+
+        // Shows the S with its top left corner at this grid position.
+        function show(next: { col: number; row: number } | null) {
+            if (next?.col === corner?.col && next?.row === corner?.row) return;
+            corner = next;
+            // The window may have moved to a sharper screen.
+            if (scale !== pixelScale()) layout();
+            for (const dot of dots.values()) dot.target = 0;
+            if (next) {
+                LOGO.forEach((line, y) =>
+                    [...line].forEach((mark, x) => {
+                        if (mark !== "#") return;
+                        const col = next.col + x;
+                        const row = next.row + y;
+                        const key = `${col},${row}`;
+                        const dot = dots.get(key);
+                        if (dot) dot.target = 1;
+                        else dots.set(key, { col, row, level: 0, target: 1 });
+                    })
+                );
+            }
+            start();
+        }
+
+        function lightSlot(on: boolean) {
+            slot.target = on ? 1 : 0;
+            start();
+        }
+
+        window.addEventListener(
+            "pointermove",
+            (event) => {
+                if (event.pointerType === "touch" || reducedMotion.matches) return;
+                if ([label, column].some((control) => control?.contains(event.target as Node))) return show(null);
+                // Centered on the pointer, as closely as the grid allows.
+                const half = LOGO.length / 2;
+                const box = field.getBoundingClientRect();
+                show({
+                    col: Math.round((event.clientX - box.left - origin.x) / grid) - half,
+                    row: Math.round((event.clientY - box.top - origin.y) / grid) - half,
+                });
+            },
+            { passive: true }
+        );
+        document.documentElement.addEventListener("pointerleave", () => show(null));
+        label?.addEventListener("pointerenter", (event) => lightSlot(event.pointerType !== "touch"));
+        label?.addEventListener("pointerleave", () => lightSlot(false));
+        reducedMotion.addEventListener("change", () => show(null));
+
+        // The label moves when the page or the content above it changes size, and grows with its text.
+        const observer = new ResizeObserver(layout);
+        observer.observe(field);
+        if (label) {
+            observer.observe(label);
+            observer.observe(label.parentElement!);
+        }
+    }
+
+    document.querySelectorAll<HTMLElement>(".dot-field").forEach(initDots);
+</script>
+
+<style>
+    .dot-field {
+        /* Scrolls with the page, so the slot stays under its label. */
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        color: var(--Color-Accent-Light);
+    }
+
+    .dots {
+        position: absolute;
+        inset: 0;
+        background: var(--Pattern-Dots);
+        background-position: center var(--slot-top, 0);
+        background-size: var(--Size-Dot-Grid) var(--Size-Dot-Grid);
+        /* Quieter behind the cards, fuller toward the top and bottom. */
+        mask-image: var(--Pattern-Dots-Fade);
+    }
+
+    /* Covers a run of dots with one long dot. */
+    .slot {
+        position: absolute;
+        top: var(--slot-top, 0);
+        left: calc(50% - var(--slot-width, 0px) / 2);
+        width: var(--slot-width, 0);
+        height: var(--Size-Dot-Slot);
+        background: var(--Color-Background-Page);
+        overflow: hidden;
+    }
+
+    .slot::before {
+        content: "";
+        position: absolute;
+        inset: calc((var(--Size-Dot-Grid) - var(--Size-Dot)) / 2);
+        border-radius: var(--Border-Radius-Full);
+        background: var(--Color-Dot-Face);
+        box-shadow: var(--Shadow-Dot);
+    }
+
+    canvas {
+        position: relative;
+        mask-image: var(--Pattern-Dots-Fade-Lit);
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    @media (forced-colors: active) {
+        .dot-field {
+            display: none;
+        }
+    }
+</style>

@@ -1,0 +1,168 @@
+/*
+ * Design tokens: the only place for raw visual values. Components use var(--…).
+ *
+ * Media queries can't read variables, so the site sticks to four breakpoints:
+ *   900px wide   desktop and up (wider homepage cards)
+ *   600px wide   phones
+ *   375px wide   small phones
+ *   760px tall   short windows (homepage only)
+ */
+:root {
+  /* Color: one accent, one gray scale. */
+  --Color-Accent: #cf3622;
+  --Color-Accent-Light: #ecafa7; /* The accent at 40% on white. */
+  --Color-Background-Card: #fff;
+  --Color-Background: #f9f9f9; /* Quiet fill: card header, image placeholder. */
+  --Color-Background-Page: #f3f3f3; /* Homepage. */
+  --Color-Background-Glass: rgb(255 255 255 / 0.1);
+  --Color-Background-Glass-Hover: rgb(255 255 255 / 0.6);
+  --Color-Dot: #d0d0d0;
+  --Color-Dot-Face: #e6e6e6;
+  --Color-Dot-Shadow: #b0b0b0;
+  --Color-Dot-Highlight: #fff;
+
+  --Text-Neutral-Primary: #333;
+  --Text-Neutral-Secondary: #5a5a5a;
+  --Text-Neutral-Tertiary: #a0a0a0;
+  --Text-Neutral-Link: var(--Color-Accent);
+  --Text-Hover: var(--Color-Accent);
+
+  /* Type */
+  --Font-Family: "League Spartan Variable", sans-serif;
+  --Font-Size-S: 1rem;
+  --Font-Size-M: 1.125rem;
+  --Font-Size-L: 1.25rem;
+  --Font-Size-XL: 1.5rem;
+  --Font-Size-2XL: 1.75rem;
+  --Font-Size-3XL: 2.5rem;
+  --Font-Size-Card: var(--Font-Size-M); /* All text on a card except its title and captions. */
+  --Font-Weight-Light: 300;
+  --Font-Weight-Regular: 400;
+  --Font-Weight-Medium: 500;
+  --Font-Weight-SemiBold: 600;
+  --Font-Weight-ExtraBold: 800;
+  --Font-Weight-Card: var(--Font-Weight-Light); /* Labels and copy on a card. Values are medium. */
+  --Line-Height-None: 1;
+  --Line-Height-Tight: 1.1;
+  --Line-Height-Normal: 1.2;
+
+  /* Space: padding, margins and gaps. */
+  --Space-4: 4px;
+  --Space-8: 8px;
+  --Space-12: 12px;
+  --Space-16: 16px;
+  --Space-24: 24px;
+  --Space-32: 32px;
+  --Space-40: 40px;
+  --Space-48: 48px;
+  --Space-64: 64px;
+  --Space-Card-Row: var(--Space-12); /* Between lines in a group on a card. */
+  --Space-Card-Group: var(--Space-16); /* Around a group on a card. */
+  --Space-Page-X: 10vw;
+  --Space-Page-Y: 10vh;
+
+  /* Size */
+  --Size-Button: 48px;
+  --Size-Avatar: 64px;
+  --Size-Logo: 180px;
+  --Size-Logo-Card: 270px; /* Shrinks to fit on phones. */
+  --Size-Card: 480px;
+  --Size-Title-Card: 360px; /* How wide a project title runs before it wraps. */
+  --Size-Embed: 400px;
+  --Size-Embed-Tall: min(720px, 85vh);
+  --Size-Dot: 20px;
+  --Size-Dot-Current: 22px; /* The filled dot that marks the current card. */
+  --Size-Dot-Grid: 28px; /* A dot and the 8px gap after it. A plain number, because the script reads it. */
+  --Size-Dot-Slot: calc(var(--Size-Dot-Grid) * 2); /* How tall the slot under the button is: two rows of dots. */
+  --Size-Leader: 2px;
+
+  /* Border and corners */
+  --Border-Width: 1px;
+  --Border-Color: #e0e0e0;
+  --Border-Default: var(--Border-Width) solid var(--Border-Color);
+  --Border-Focus: 2px solid var(--Color-Accent);
+  --Border-Radius-S: 12px;
+  --Border-Radius-M: 16px;
+  --Border-Radius-L: 24px;
+  --Border-Radius-Full: 999px;
+
+  /* Effects */
+  --Shadow-Bar: 0 1px 4px rgb(0 0 0 / 0.1);
+  --Shadow-Card: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 28px -8px rgb(0 0 0 / 0.12);
+  /* The edge of a pressed-in dot, for longer shapes. Matches --Pattern-Dots. */
+  --Shadow-Dot: -1.2px -0.4px 1px var(--Color-Dot-Shadow), 1.6px 0.4px 1px var(--Color-Dot-Highlight);
+  --Blur: 10px;
+  --Opacity-Strong: 0.8;
+  --Opacity-Dim: 0.7;
+  --Opacity-Faint: 0.5;
+  --Opacity-Hint: 0.4;
+  --Pattern-Leader: radial-gradient(circle at 1px 1px, var(--Color-Dot) 1px, transparent 1.2px) 0 0 /
+    5px var(--Size-Leader);
+  /* The logo's pressed-in dots: a face over a shadow on its left and a highlight on its right. */
+  --Pattern-Dots:
+    radial-gradient(
+      circle at 50% 50%,
+      var(--Color-Dot-Face) calc(var(--Size-Dot) / 2),
+      transparent calc(var(--Size-Dot) / 2 + 0.8px)
+    ),
+    radial-gradient(
+      circle at calc(50% - 1.2px) calc(50% - 0.4px),
+      var(--Color-Dot-Shadow) calc(var(--Size-Dot) / 2),
+      transparent calc(var(--Size-Dot) / 2 + 1.6px)
+    ),
+    radial-gradient(
+      circle at calc(50% + 1.6px) calc(50% + 0.4px),
+      var(--Color-Dot-Highlight) calc(var(--Size-Dot) / 2 + 0.4px),
+      transparent calc(var(--Size-Dot) / 2 + 2px)
+    );
+  --Pattern-Dots-Fade: linear-gradient(
+    rgb(0 0 0 / 0.45) 0%,
+    rgb(0 0 0 / 0.05) 40%,
+    rgb(0 0 0 / 0.05) 60%,
+    rgb(0 0 0 / 0.45) 100%
+  );
+  /* The tint over dots near the pointer fades the same way, but stays visible in the middle. */
+  --Pattern-Dots-Fade-Lit: linear-gradient(
+    rgb(0 0 0 / 0.3) 0%,
+    rgb(0 0 0 / 0.12) 40%,
+    rgb(0 0 0 / 0.12) 60%,
+    rgb(0 0 0 / 0.3) 100%
+  );
+
+  /* Motion */
+  --Duration-Fast: 0.2s;
+  --Duration-Slow: 0.5s;
+  --Duration-Card: 0.8s;
+  --Ease-Out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 900px) {
+  :root {
+    --Size-Card: 640px;
+    --Space-Card-Row: var(--Space-16);
+    --Space-Card-Group: var(--Space-24);
+  }
+}
+
+/* Short laptop windows: narrower cards have shorter covers and tighter gaps, and the slot is one row, so the stack still fits. */
+@media (min-width: 900px) and (max-height: 760px) {
+  :root {
+    --Size-Card: 560px;
+    --Size-Dot-Slot: var(--Size-Dot-Grid);
+    --Space-Card-Row: var(--Space-12);
+    --Space-Card-Group: var(--Space-16);
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --Size-Logo: 160px;
+    --Font-Size-Card: var(--Font-Size-S);
+  }
+}
+
+@media (max-width: 375px) {
+  :root {
+    --Size-Avatar: 48px;
+  }
+}

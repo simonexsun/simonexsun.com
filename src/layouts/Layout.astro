@@ -1,7 +1,14 @@
 ---
 import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
 import "@fontsource-variable/league-spartan";
+import "../styles/tokens.css";
+
+interface Props {
+  /** Homepage look: gray page, no header. */
+  home?: boolean;
+}
+
+const { home = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -15,65 +22,59 @@ import "@fontsource-variable/league-spartan";
     <meta name="generator" content={Astro.generator} />
     <title>Simone X Sun</title>
   </head>
-  <body>
-    <Header />
+  <body class:list={{ home }}>
+    {!home && <Header />}
     <main>
       <slot />
     </main>
-    <Footer />
   </body>
 </html>
 
 <style is:global>
-  :root {
-    --Text-Hover: #cf3622;
-    --Text-Neutral-Primary: #333;
-    --Text-Neutral-Secondary: #5a5a5a;
-    --Text-Neutral-Tertiary: #a0a0a0;
-    --Text-Neutral-Link: #cf3622;
-    --Color-Background: #f9f9f9;
-    --Border-Color: #e0e0e0;
-    --Border-Radius: 24px;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   h1 {
-    font-size: 2.5rem;
-    font-weight: 800;
+    font-size: var(--Font-Size-3XL);
+    font-weight: var(--Font-Weight-ExtraBold);
     font-style: normal;
-    line-height: 120%;
+    line-height: var(--Line-Height-Normal);
     color: var(--Text-Neutral-Primary);
   }
 
   h2 {
-    font-size: 1.75rem;
-    font-weight: 600;
+    font-size: var(--Font-Size-2XL);
+    font-weight: var(--Font-Weight-SemiBold);
     font-style: normal;
-    line-height: 120%;
+    line-height: var(--Line-Height-Normal);
     color: var(--Text-Neutral-Primary);
   }
 
   h3 {
-    font-size: 1.5rem;
-    font-weight: 400;
+    font-size: var(--Font-Size-XL);
+    font-weight: var(--Font-Weight-Regular);
     font-style: normal;
-    line-height: 120%;
+    line-height: var(--Line-Height-Normal);
     color: var(--Text-Neutral-Primary);
   }
 
   h5 {
-    font-size: 1rem;
-    font-weight: 300;		
+    font-size: var(--Font-Size-S);
+    font-weight: var(--Font-Weight-Light);
     font-style: normal;
-    line-height: 100%;
+    line-height: var(--Line-Height-None);
     color: var(--Text-Neutral-Tertiary);
-    margin:0;
+    margin: 0;
   }
 
   p {
-    font-size: 1.25rem;
-    font-weight: 300;
+    font-size: var(--Font-Size-L);
+    font-weight: var(--Font-Weight-Light);
     font-style: normal;
-    line-height: 110%;
+    line-height: var(--Line-Height-Tight);
     color: var(--Text-Neutral-Secondary);
     white-space: pre-line; /* turns \n into line breaks */
   }
@@ -84,10 +85,10 @@ import "@fontsource-variable/league-spartan";
   }
 
   li {
-    font-size: 1.25rem;
-    font-weight: 300;
+    font-size: var(--Font-Size-L);
+    font-weight: var(--Font-Weight-Light);
     font-style: normal;
-    line-height: 110%;
+    line-height: var(--Line-Height-Tight);
     color: var(--Text-Neutral-Primary);
   }
 
@@ -98,11 +99,11 @@ import "@fontsource-variable/league-spartan";
 
   a:hover {
     color: var(--Text-Hover);
-    transition: color 0.5s ease;
+    transition: color var(--Duration-Slow) ease;
   }
 
   strong {
-    font-weight: 500;
+    font-weight: var(--Font-Weight-Medium);
     color: var(--Text-Neutral-Primary);
   }
 
@@ -113,18 +114,53 @@ import "@fontsource-variable/league-spartan";
 
   img,
   iframe {
-    border-radius: var(--Border-Radius);
+    border-radius: var(--Border-Radius-L);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 </style>
 
 <style>
   body {
-    font-family: "League Spartan Variable", sans-serif;
+    font-family: var(--Font-Family);
     margin: 0;
   }
 
   main {
-    padding: 0 10vw 10vh 10vw;
+    padding: 0 var(--Space-Page-X) var(--Space-Page-Y);
     align-items: center;
+  }
+
+  body.home {
+    position: relative; /* The dots cover the whole page. */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--Color-Background-Page);
+  }
+
+  .home main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    padding: var(--Space-24) var(--Space-16);
+    overflow-x: clip; /* Cards sliding off to the right must not widen the page on phones. */
+  }
+
+  @media (max-height: 760px) {
+    .home main {
+      padding-block: var(--Space-16) var(--Space-8);
+    }
   }
 </style>

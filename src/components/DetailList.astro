@@ -1,0 +1,121 @@
+---
+// "Label ........ value" rows. A row with an href links as a whole. A row without a value shows the slot.
+interface Props {
+    /** short replaces the value on phones, to leave more room for the label. */
+    rows: { label: string; value?: string; short?: string; href?: string }[];
+    /** Which side stands out in medium. The other side is light gray. */
+    strong?: "label" | "value";
+}
+
+const { rows, strong = "value" } = Astro.props;
+---
+
+<dl class:list={{ "strong-label": strong === "label" }}>
+    {rows.map(({ label, value, short, href }) => (
+        <div class:list={{ slotted: value === undefined }}>
+            <dt>{href ? <a href={href} draggable="false">{label}</a> : label}</dt>
+            <dd>{short ? <Fragment><span class="full">{value}</span><span class="short">{short}</span></Fragment> : value ?? <slot />}</dd>
+        </div>
+    ))}
+</dl>
+
+<style>
+    dl {
+        display: grid;
+        gap: var(--Space-Card-Row);
+        margin: 0;
+    }
+
+    div {
+        display: flex;
+        align-items: baseline;
+        gap: var(--Space-8);
+        color: var(--Text-Neutral-Primary);
+        font-size: var(--Font-Size-Card);
+        line-height: var(--Line-Height-Normal);
+    }
+
+    .slotted {
+        align-items: center;
+    }
+
+    dt {
+        flex: 1;
+        display: flex;
+        align-items: baseline;
+        gap: var(--Space-8);
+        color: var(--Text-Neutral-Secondary);
+        font-weight: var(--Font-Weight-Card);
+    }
+
+    dt::after {
+        content: "";
+        flex: 1;
+        height: var(--Size-Leader);
+        background: var(--Pattern-Leader);
+    }
+
+    dd {
+        margin: 0;
+        font-weight: var(--Font-Weight-Medium);
+        text-align: right;
+        text-wrap: balance;
+    }
+
+    .short {
+        display: none;
+    }
+
+    @media (max-width: 600px) {
+        .full {
+            display: none;
+        }
+
+        .short {
+            display: inline;
+        }
+    }
+
+    /* :where keeps this weaker than the hover color below. */
+    :where(.strong-label) div {
+        color: var(--Text-Neutral-Secondary);
+    }
+
+    .strong-label dt {
+        color: var(--Text-Neutral-Primary);
+        font-weight: var(--Font-Weight-Medium);
+    }
+
+    .strong-label dd {
+        font-weight: var(--Font-Weight-Card);
+    }
+
+    a {
+        color: inherit;
+    }
+
+    /* The link covers its whole row. Other rows stay unpositioned, so a link around the list can cover them. */
+    div:has(a) {
+        position: relative;
+    }
+
+    a::after {
+        content: "";
+        position: absolute;
+        inset: calc(var(--Space-4) * -1) 0;
+        border-radius: var(--Border-Radius-S);
+    }
+
+    a:focus-visible {
+        outline: none;
+    }
+
+    a:focus-visible::after {
+        outline: var(--Border-Focus);
+    }
+
+    a:hover,
+    div:has(a:hover) {
+        color: var(--Text-Hover);
+    }
+</style>

@@ -29,21 +29,21 @@ const { section_name, header, description } = Astro.props as Props;
     .story-block {
         display: flex;
         flex-direction: column;
-        gap: 60px;
+        gap: var(--Space-64);
         align-items: flex-start;
     }
 
     .block-header {
         display: flex;
         flex-direction: column;
-        gap: 24px;
+        gap: var(--Space-24);
         width: 100%;
     }
 
     .text-strip {
         display: flex;
         align-items: flex-start;
-        gap: 24px;
+        gap: var(--Space-24);
         align-self: stretch;
     }
 
@@ -55,8 +55,8 @@ const { section_name, header, description } = Astro.props as Props;
     }
 
     h3 {
-        margin: 0px;
-        line-height: 100%;
+        margin: 0;
+        line-height: var(--Line-Height-None);
     }
     
     p {
@@ -67,16 +67,16 @@ const { section_name, header, description } = Astro.props as Props;
     @media (max-width: 600px) {
 
         .story-block {
-            gap: 16px;
+            gap: var(--Space-16);
         }
 
         .block-header {
-            gap: 20px;
+            gap: var(--Space-16);
         }
             
         .text-strip {
             flex-direction: column;  /* stack vertically */
-            gap: 16px;               /* reduce spacing for mobile */
+            gap: var(--Space-16);    /* reduce spacing for mobile */
         }
 
     }

@@ -15,7 +15,7 @@ const overviewLinkIndex = overviewLink && overview ? overview.indexOf(overviewLi
 
 // Extract all free-form fields (exclude mandatory fields: title, cover, coverAlt, description)
 // and overview (which is displayed separately)
-const mandatoryFields = ['title', 'cover', 'coverAlt', 'description', 'hidden'];
+const mandatoryFields = ['title', 'cover', 'coverAlt', 'description', 'hidden', 'card'];
 const freeFormFields = Object.entries(rest)
     .filter(([key]) => !mandatoryFields.includes(key) && key !== 'overview')
     .filter(([_, value]) => value !== undefined && value !== null && value !== '');
@@ -41,9 +41,7 @@ const freeFormFields = Object.entries(rest)
   <!-- Project Overview -->
   <div class="hero-content">
     {overview ? (
-      <div style="display:flex; flex-direction:column; gap:24px">
-        <p>{overviewLink && overviewLinkIndex >= 0 ? <>{overview.slice(0, overviewLinkIndex)}<a href={overviewLink.url} target="_blank" rel="noopener noreferrer">{overviewLink.text}</a>{overview.slice(overviewLinkIndex + overviewLink.text.length)}</> : overview}</p>
-      </div>
+      <p>{overviewLink && overviewLinkIndex >= 0 ? <>{overview.slice(0, overviewLinkIndex)}<a href={overviewLink.url} target="_blank" rel="noopener noreferrer">{overviewLink.text}</a>{overview.slice(overviewLinkIndex + overviewLink.text.length)}</> : overview}</p>
     ) : null}
     <ul class="project-specs">
       {freeFormFields.map(([key, value]) => {
@@ -72,15 +70,15 @@ const freeFormFields = Object.entries(rest)
 .hero {
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: var(--Space-40);
   align-items: start;
-  margin-bottom: 60px;
+  margin-bottom: var(--Space-64);
 }
 
 .hero-image {
   background-color: var(--Color-Background); /* light grey background while image loads */
   overflow: hidden;
-  border-radius: var(--Border-Radius);
+  border-radius: var(--Border-Radius-L);
   display: block;
 }
 
@@ -95,33 +93,32 @@ const freeFormFields = Object.entries(rest)
 .hero-content {
   display: flex;
   flex-direction: column;
-  gap: 60px;
+  gap: var(--Space-64);
   width: 100%;
   margin: 0;
 }
 
 h1 {
-  margin-bottom:0;
-} 
+  margin-bottom: 0;
+}
 
 p {
-  margin:0;
+  margin: 0;
 }
 
 .project-specs {
   display: flex;
-  gap: 2rem;
+  gap: var(--Space-32);
   list-style: none;
   padding: 0;
   margin: 0;
-  font-size: 0.95rem;
   width: 100%;
 }
 
 .specs-item {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--Space-8);
   flex: 1;              /* make all items grow equally */
   min-width: 0;         /* prevent content overflow / text spill */
   overflow: auto;
@@ -140,17 +137,16 @@ p {
 @media (max-width: 600px) {
 
   .hero {
-    gap: 40px;              /* reduce spacing for mobile */
-    margin-bottom: 30px;
+    margin-bottom: var(--Space-32);  /* reduce spacing for mobile */
   }
 
   .hero-content {
-    gap: 30px;
+    gap: var(--Space-32);
   }
 
   .project-specs {
     flex-direction: column;  /* stack vertically */
-    gap: 1rem;
+    gap: var(--Space-16);
   }
 
   .specs-item {

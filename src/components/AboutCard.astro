@@ -1,0 +1,156 @@
+---
+import { Image } from "astro:assets";
+import portrait from "../assets/portrait-face.jpg";
+import DetailList from "./DetailList.astro";
+import SocialLinks from "./SocialLinks.astro";
+
+interface Props {
+    experience: { id: string; company: string; role: string; years: string }[];
+}
+
+const { experience } = Astro.props;
+
+// On phones "2024 – 2025" becomes "24–25", and "2025 – Now" becomes "25 – Now". A single year stays as it is.
+const shorten = (years: string) =>
+    years.replace(/^\d\d(\d\d) – \d\d(\d\d)$/, "$1–$2").replace(/^\d\d(\d\d) – Now$/, "$1 – Now");
+---
+
+<article class="about-card">
+    <header>
+        <h2>
+            <a href="/about" draggable="false">
+                <img class="logo" src="/logo.png" alt="Simone X Sun" width="270" height="59" draggable="false" />
+            </a>
+        </h2>
+        <Image class="photo" src={portrait} alt="Simone Sun" width={64} height={64} densities={[1, 2, 3]} loading="eager" draggable="false" />
+        <p class="blurb">
+            Simone Sun is a <em>product designer</em> and <em>prototyper</em> based in Brooklyn, NY.
+            She designs digital products and prototypes them with code.
+        </p>
+    </header>
+
+    <div class="body">
+        <DetailList
+            rows={[
+                { label: "Based in", value: "Brooklyn, NY" },
+                { label: "Links" },
+            ]}
+        >
+            <SocialLinks only={["LinkedIn", "GitHub"]} />
+        </DetailList>
+
+        <hr />
+
+        <div class="experience">
+            <h3>Experience</h3>
+            <DetailList
+                strong="label"
+                rows={experience.map(({ id, company, role, years }) => ({
+                    label: role,
+                    value: `${company}, ${years}`,
+                    short: shorten(years) === years ? undefined : `${company}, ${shorten(years)}`,
+                    href: `/projects/${id}`,
+                }))}
+            />
+        </div>
+    </div>
+</article>
+
+<style>
+    .about-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--Space-Card-Row);
+        padding: var(--Space-Card-Group) var(--Space-24);
+        background: var(--Color-Background);
+        border-bottom: var(--Border-Default);
+    }
+
+    .photo {
+        flex: none;
+        width: var(--Size-Avatar);
+        height: var(--Size-Avatar);
+        border-radius: var(--Border-Radius-Full);
+        object-fit: cover;
+    }
+
+    h2 {
+        margin: 0;
+    }
+
+    h2 a {
+        display: block;
+        width: var(--Size-Logo-Card);
+        max-width: 100%;
+        transition: opacity var(--Duration-Fast) ease;
+    }
+
+    h2 a:hover {
+        opacity: var(--Opacity-Dim);
+    }
+
+    h2 a:focus-visible {
+        border-radius: var(--Border-Radius-S);
+        outline: var(--Border-Focus);
+    }
+
+    /* The file has clear space around it. Pulling it left lines the mark up with the text below. */
+    .logo {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin-left: -3.2%;
+        border-radius: 0;
+    }
+
+    .blurb {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: var(--Font-Size-Card);
+        font-weight: var(--Font-Weight-Card);
+        line-height: var(--Line-Height-Normal);
+        white-space: normal;
+        text-wrap: pretty;
+    }
+
+    em {
+        color: var(--Color-Accent);
+        font-style: normal;
+        font-weight: var(--Font-Weight-Medium);
+    }
+
+    /* Every line sits in one grid, so any spare height is shared evenly between them. */
+    .body {
+        flex: 1;
+        display: grid;
+        align-content: space-between;
+        gap: var(--Space-Card-Row);
+        padding: var(--Space-24);
+    }
+
+    .experience,
+    .body :global(dl) {
+        display: contents;
+    }
+
+    hr {
+        width: 100%;
+        margin: 0;
+        border: 0;
+        border-top: var(--Border-Default);
+    }
+
+    h3 {
+        margin: 0;
+        color: var(--Text-Neutral-Secondary);
+        font-size: var(--Font-Size-Card);
+        font-weight: var(--Font-Weight-Card);
+    }
+</style>

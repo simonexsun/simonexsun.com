@@ -34,6 +34,17 @@ Preview the production build locally:
 npm run preview
 ```
 
+## 🎨 Design Tokens
+
+Every color, font, size, space, border, corner, shadow and transition lives in `src/styles/tokens.css`. Components use `var(--…)` only, with no raw values and no `style` attributes. Two exceptions: media query breakpoints (CSS variables don't work there; they are listed at the top of the file), and the gesture and animation timings in the `CardStack` and `DotField` scripts. If a design needs a new value, check for an existing token first, then add one there.
+
+## 🧩 Components
+
+- `CardStack` - the homepage stack: `AboutCard` first, then a `ProjectCard` per project. The header, on every other page, links to `/#work` and `/#about`
+- `DetailList` - the "label ........ value" rows on both kinds of card
+- `SocialLinks` - the profile icons on the About card and the About page. Edit the links there
+- `HeroSection`, `StoryBlock`, `HorizontalBreak`, `Embed` - building blocks for project pages
+
 ## 📁 Project Management
 
 Projects are stored in `src/data/projects/`. Each project is a directory containing:
@@ -68,6 +79,11 @@ Projects are stored in `src/data/projects/`. Each project is a directory contain
    overview: A longer summary of the project (appears on the project page)
    type: Full time  # or "Contract", "Freelance", etc.
    timeline: 3 months  # or "6 weeks", etc.
+   card:  # Shorter copy for the homepage card stack
+     company: Company Name  # Experience list on the About card
+     role: Short Role Title
+     line: One short sentence about the project
+     cover: ./card-cover.webp  # only if the card needs a different image
    ```
 
 4. **Add your cover image** to the project directory (e.g., `cover.jpg` or `cover.png`)
@@ -89,8 +105,7 @@ src/data/projects/my-new-project/
 ```
 
 The project will automatically appear on:
-- The homepage (`/`) in the "Selected Works" section
-- The work page (`/work`)
+- The homepage (`/`) card stack, newest first
 - Its own page at `/projects/my-new-project`
 
 ### Removing a Project
@@ -107,8 +122,7 @@ rm -rf src/data/projects/dashboard-wam
 ```
 
 The project will automatically be removed from:
-- The homepage project listing
-- The work page project listing
+- The homepage card stack
 - The project routes (its individual page will no longer be generated)
 
 **Important:** After removing a project, clean the build cache to avoid errors:
@@ -146,6 +160,7 @@ Projects must include the following frontmatter fields (as defined in `src/conte
 - `overview` (string) - Longer summary shown on project page
 - `type` (string) - Project type (e.g., "Full time", "Contract")
 - `timeline` (string) - Project timeline (e.g., "3 months", "6 weeks")
+- `card` (object) - Optional homepage text: `company` and `role` for the Experience list, `line` and `cover` for the project card. Falls back to `client` (or `title`), `role`, `description` and `cover`
 
 ## 🧞 Commands
 

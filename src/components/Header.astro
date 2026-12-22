@@ -1,16 +1,16 @@
 <nav>
     <li>
         <a id="logo" href="/" aria-label="Simone X Sun — Home">
-            <img src="/logo.png" alt="Simone X Sun" width="180" height="40" style="display: block; width: 180px; max-width: 100%; height: auto;" />
+            <img src="/logo.png" alt="Simone X Sun" width="180" height="40" />
         </a>
     </li>
 
     <ul>
         <li class="nav-button">
-            <a href="/work">Work</a>
+            <a href="/#work">Work</a>
         </li>
         <li class="nav-button">
-            <a href="/about">About</a>
+            <a href="/#about">About</a>
         </li>
     </ul>
 </nav>
@@ -26,53 +26,46 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 32px 10vw;
-        background-color: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(5px);
+        padding: var(--Space-32) var(--Space-Page-X);
+        background: var(--Color-Background-Glass);
+        backdrop-filter: blur(var(--Blur));
         position: sticky;
         top: 0;
         z-index: 99;
-        transition: 
-            background-color 0.5s ease,
-            box-shadow 0.5s ease;
+        transition:
+            background-color var(--Duration-Slow) ease,
+            box-shadow var(--Duration-Slow) ease;
     }
 
     nav:hover {
-        background-color: rgba(255, 255, 255, 0.6);
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-        backdrop-filter: blur(10px);
-        border-bottom: 1px solid var(--Border-Color);
+        background: var(--Color-Background-Glass-Hover);
+        box-shadow: var(--Shadow-Bar);
     }
 
     ul {
-        list-style-type: none;
+        display: flex;
+        gap: var(--Space-48);
         margin: 0;
         padding: 0;
-        display: flex;
-        gap: 3rem;
+        list-style: none;
     }
 
     li {
-        padding: 0px;
+        display: flex;
         justify-content: center;
         align-items: center;
-        gap: 16px;
-        display: flex;
     }
 
     a {
         color: var(--Text-Neutral-Secondary);
-        font-size: 16px;
-        font-weight: 400;
+        font-size: var(--Font-Size-S);
+        font-weight: var(--Font-Weight-Regular);
         text-transform: uppercase;
-        text-align: center;
-        word-wrap: break-word;
-        text-decoration: none;
     }
 
     #logo {
         display: block;
-        width: 180px;
+        width: var(--Size-Logo);
     }
 
     #logo img {
@@ -82,38 +75,28 @@
         border-radius: 0;
     }
 
-    @media (min-width: 376px) and (max-width: 600px) {
-        #logo {
-            width: 160px;
-        }
-
-        ul {
-            gap: 1rem;
-        }
-    }
-
     #back-to-top {
         display: none;
         position: fixed;
-        top: 16px;
+        top: var(--Space-16);
         left: 50%;
-        transform: translateX(-50%) translateY(-10px);
-        width: 48px;
-        height: 48px;
-        border-radius: 50%;
-        border: 1px solid var(--Border-Color);
-        background-color: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(10px);
+        transform: translateX(-50%) translateY(calc(var(--Space-8) * -1));
+        width: var(--Size-Button);
+        height: var(--Size-Button);
+        border: var(--Border-Default);
+        border-radius: var(--Border-Radius-Full);
+        background: var(--Color-Background-Glass);
+        backdrop-filter: blur(var(--Blur));
         color: var(--Text-Neutral-Secondary);
         cursor: pointer;
         z-index: 99;
         align-items: center;
         justify-content: center;
-        transition: 
-            opacity 0.3s ease,
-            transform 0.3s ease,
-            background-color 0.3s ease;
         opacity: 0;
+        transition:
+            opacity var(--Duration-Fast) ease,
+            transform var(--Duration-Fast) ease,
+            background-color var(--Duration-Fast) ease;
     }
 
     #back-to-top.visible {
@@ -122,31 +105,35 @@
     }
 
     #back-to-top:hover {
-        background-color: rgba(255, 255, 255, 0.8);
+        background: var(--Color-Background-Glass-Hover);
     }
 
     #back-to-top svg {
         display: block;
     }
 
+    @media (max-width: 600px) {
+        ul {
+            gap: var(--Space-16);
+        }
+    }
+
     @media (max-width: 375px) {
         nav {
             flex-direction: column;
             align-items: start;
-            gap: 32px;
+            gap: var(--Space-32);
             position: relative;
         }
 
         nav:hover {
-            background-color: none;
             box-shadow: none;
-            border-bottom: none;
         }
 
         ul {
             flex-direction: column;
             align-items: start;
-            gap: 4rem;
+            gap: var(--Space-64);
         }
 
         a:hover ::after {
