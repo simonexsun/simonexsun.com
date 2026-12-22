@@ -254,18 +254,14 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
             drag = null;
         }
 
-        // Listens on the whole section, since the button says to swipe too.
-        root.addEventListener("pointerdown", (event) => {
-            if (!event.isPrimary) return;
+        // A finger can swipe anywhere on the page. A mouse drags the cards or the button, which says to swipe too.
+        window.addEventListener("pointerdown", (event) => {
+            if (!event.isPrimary) return endDrag(); // A second finger means a pinch.
             moved = dragged = false;
+            if (event.pointerType !== "touch" && !root.contains(event.target as Node)) return;
             // Control-click opens the context menu on a Mac.
             if (event.button !== 0 || event.ctrlKey || isZoomed()) return;
             drag = { x: event.clientX, y: event.clientY, state: "pressed", direction: "up", distance: 0 };
-        });
-
-        // A second finger means a pinch, even when it lands outside the cards.
-        window.addEventListener("pointerdown", (event) => {
-            if (!event.isPrimary) endDrag();
         });
 
         window.addEventListener("pointermove", (event) => {
@@ -310,14 +306,14 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
         function updateTouch() {
             const page = document.documentElement;
             const scrolls = page.scrollHeight - page.clientHeight > 1;
-            root.dataset.touch = isZoomed() ? "page" : scrolls ? "scroll" : "swipe";
+            page.dataset.touch = isZoomed() ? "page" : scrolls ? "scroll" : "swipe";
         }
         new ResizeObserver(updateTouch).observe(root);
         window.addEventListener("resize", updateTouch);
         window.visualViewport?.addEventListener("resize", updateTouch);
 
         // Where the page does scroll, stop it moving or refreshing under a swipe that has started.
-        root.addEventListener(
+        window.addEventListener(
             "touchmove",
             (event) => {
                 if (drag?.state === "swiping" && event.cancelable) event.preventDefault();
@@ -515,18 +511,19 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
     .is-stacked [data-pos="1"] > .content { opacity: var(--Opacity-Dim); }
     .is-stacked .stack > [data-moving] > .content { opacity: 1; transition: none; }
 
-    /* One finger swipes the cards, except along the page's own scroll. Pinching always zooms. */
-    [data-touch="swipe"] {
+    /* Set on the whole page. One finger swipes the cards, except along the page's own scroll. Pinching always zooms. */
+    :global([data-touch="swipe"]) {
         touch-action: pinch-zoom;
     }
 
-    [data-touch="scroll"] {
+    :global([data-touch="scroll"]) {
         touch-action: pan-y pinch-zoom;
+        overscroll-behavior-y: none; /* No bounce at the top or bottom. */
     }
 
     /* Safari's link preview would take over a slow swipe that starts on a link. */
-    [data-touch="swipe"],
-    [data-touch="scroll"] {
+    :global([data-touch="swipe"]),
+    :global([data-touch="scroll"]) {
         -webkit-touch-callout: none;
     }
 
