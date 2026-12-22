@@ -92,9 +92,10 @@
   /* The edge of a pressed-in dot, for longer shapes. Matches --Pattern-Dots. */
   --Shadow-Dot: -1.2px -0.4px 1px var(--Color-Dot-Shadow), 1.6px 0.4px 1px var(--Color-Dot-Highlight);
   --Blur: 10px;
+  --Opacity-Strong: 0.8;
   --Opacity-Dim: 0.7;
   --Opacity-Faint: 0.5;
-  --Opacity-Hint: 0.3;
+  --Opacity-Hint: 0.4;
   --Pattern-Leader: radial-gradient(circle at 1px 1px, var(--Color-Dot) 1px, transparent 1.2px) 0 0 /
     5px var(--Size-Leader);
   /* The logo's pressed-in dots: a face over a shadow on its left and a highlight on its right. */

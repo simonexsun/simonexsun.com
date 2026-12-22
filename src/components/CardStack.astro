@@ -548,12 +548,12 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
 
     .pager button[aria-current]::after {
         inset: calc((var(--Size-Dot-Grid) - var(--Size-Dot-Current)) / 2);
-        opacity: var(--Opacity-Dim);
+        opacity: var(--Opacity-Strong);
     }
 
     @media (hover: hover) {
         .pager button:not([aria-current]):hover::after {
-            opacity: var(--Opacity-Faint);
+            opacity: var(--Opacity-Hint);
         }
     }
 
