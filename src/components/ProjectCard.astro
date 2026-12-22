@@ -91,6 +91,14 @@ const rows = [
         padding-block: var(--Space-12);
     }
 
+    /* On phones the text stays close to the cover, and titles keep their place from card to card. */
+    @media (max-width: 600px) {
+        .intro {
+            justify-content: flex-start;
+            padding-top: var(--Space-16);
+        }
+    }
+
     .title-row {
         display: flex;
         align-items: flex-end;
