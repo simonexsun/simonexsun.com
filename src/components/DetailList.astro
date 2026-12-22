@@ -19,7 +19,7 @@ const { rows } = Astro.props;
 <style>
     dl {
         display: grid;
-        gap: var(--Space-12);
+        gap: var(--Space-Card-Row);
         margin: 0;
     }
 
@@ -28,7 +28,7 @@ const { rows } = Astro.props;
         align-items: baseline;
         gap: var(--Space-8);
         color: var(--Text-Neutral-Primary);
-        font-size: var(--Font-Size-M);
+        font-size: var(--Font-Size-Card);
         line-height: var(--Line-Height-Normal);
     }
 
@@ -42,7 +42,7 @@ const { rows } = Astro.props;
         align-items: baseline;
         gap: var(--Space-8);
         color: var(--Text-Neutral-Secondary);
-        font-weight: var(--Font-Weight-Regular);
+        font-weight: var(--Font-Weight-Card);
         white-space: nowrap;
     }
 
@@ -87,11 +87,5 @@ const { rows } = Astro.props;
     a:hover,
     div:has(a:hover) {
         color: var(--Text-Hover);
-    }
-
-    @media (max-width: 600px) {
-        div {
-            font-size: var(--Font-Size-S);
-        }
     }
 </style>

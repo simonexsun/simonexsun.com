@@ -13,7 +13,7 @@
   --Color-Accent-Light: #ecafa7; /* The accent at 40% on white. */
   --Color-Background-Card: #fff;
   --Color-Background: #f9f9f9; /* Quiet fill: card header, image placeholder. */
-  --Color-Background-Page: #f3f3f3; /* Homepage, and highlighted rows on a card. */
+  --Color-Background-Page: #f3f3f3; /* Homepage. */
   --Color-Background-Glass: rgb(255 255 255 / 0.1);
   --Color-Background-Glass-Hover: rgb(255 255 255 / 0.6);
   --Color-Dot: #d0d0d0;
@@ -26,7 +26,6 @@
   --Text-Neutral-Tertiary: #a0a0a0;
   --Text-Neutral-Link: var(--Color-Accent);
   --Text-Hover: var(--Color-Accent);
-  --Text-On-Accent: #fff;
 
   /* Type */
   --Font-Family: "League Spartan Variable", sans-serif;
@@ -36,11 +35,13 @@
   --Font-Size-XL: 1.5rem;
   --Font-Size-2XL: 1.75rem;
   --Font-Size-3XL: 2.5rem;
+  --Font-Size-Card: var(--Font-Size-M); /* All text on a card except its title and captions. */
   --Font-Weight-Light: 300;
   --Font-Weight-Regular: 400;
   --Font-Weight-Medium: 500;
   --Font-Weight-SemiBold: 600;
   --Font-Weight-ExtraBold: 800;
+  --Font-Weight-Card: var(--Font-Weight-Light); /* Labels and copy on a card. Values are medium. */
   --Line-Height-None: 1;
   --Line-Height-Tight: 1.1;
   --Line-Height-Normal: 1.2;
@@ -55,11 +56,12 @@
   --Space-40: 40px;
   --Space-48: 48px;
   --Space-64: 64px;
+  --Space-Card-Row: var(--Space-12); /* Between lines in a group on a card. */
+  --Space-Card-Group: var(--Space-16); /* Around a group on a card. */
   --Space-Page-X: 10vw;
   --Space-Page-Y: 10vh;
 
   /* Size */
-  --Size-Tile: 40px;
   --Size-Mark: 48px;
   --Size-Button: 48px;
   --Size-Avatar: 64px;
@@ -120,19 +122,24 @@
 @media (min-width: 900px) {
   :root {
     --Size-Card: 640px;
+    --Space-Card-Row: var(--Space-16);
+    --Space-Card-Group: var(--Space-24);
   }
 }
 
-/* Short laptop windows: narrower cards have shorter covers, so the stack still fits. */
+/* Short laptop windows: narrower cards have shorter covers and tighter gaps, so the stack still fits. */
 @media (min-width: 900px) and (max-height: 760px) {
   :root {
     --Size-Card: 560px;
+    --Space-Card-Row: var(--Space-12);
+    --Space-Card-Group: var(--Space-16);
   }
 }
 
 @media (max-width: 600px) {
   :root {
     --Size-Logo: 160px;
+    --Font-Size-Card: var(--Font-Size-S);
   }
 }
 

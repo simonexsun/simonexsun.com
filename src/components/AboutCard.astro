@@ -9,10 +9,6 @@ interface Props {
 }
 
 const { experience } = Astro.props;
-
-// Links to the case study only while that project is published.
-const currentProject = experience.find(({ id }) => id === "twizl");
-const Now = currentProject ? "a" : "div";
 ---
 
 <article class="about-card">
@@ -35,19 +31,6 @@ const Now = currentProject ? "a" : "div";
         >
             <SocialLinks only={["LinkedIn", "GitHub"]} />
         </DetailList>
-
-        <Now class="now" href={currentProject && `/projects/${currentProject.id}`}>
-            <span class="tile" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="5" width="18" height="14" rx="3" />
-                    <path d="M10.5 9.5v5l4-2.5z" fill="currentColor" />
-                </svg>
-            </span>
-            <span class="now-text">
-                <span class="now-label">Now</span>
-                <span>Founding design engineer at Twizl</span>
-            </span>
-        </Now>
 
         <div class="experience">
             <h3>Experience</h3>
@@ -73,8 +56,8 @@ const Now = currentProject ? "a" : "div";
         display: grid;
         grid-template-columns: auto 1fr auto;
         align-items: center;
-        gap: var(--Space-12);
-        padding: var(--Space-16) var(--Space-24);
+        gap: var(--Space-Card-Row);
+        padding: var(--Space-Card-Group) var(--Space-24);
         background: var(--Color-Background);
         border-bottom: var(--Border-Default);
     }
@@ -116,8 +99,8 @@ const Now = currentProject ? "a" : "div";
     .blurb {
         grid-column: 1 / -1;
         margin: 0;
-        font-size: var(--Font-Size-L);
-        font-weight: var(--Font-Weight-Regular);
+        font-size: var(--Font-Size-Card);
+        font-weight: var(--Font-Weight-Card);
         line-height: var(--Line-Height-Normal);
         white-space: normal;
         text-wrap: pretty;
@@ -129,76 +112,25 @@ const Now = currentProject ? "a" : "div";
         font-weight: var(--Font-Weight-Medium);
     }
 
+    /* Every line sits in one grid, so any spare height is shared evenly between them. */
     .body {
         flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: var(--Space-16);
+        display: grid;
+        align-content: space-between;
+        gap: var(--Space-Card-Row);
         padding: var(--Space-24);
     }
 
-    .now {
-        display: flex;
-        align-items: center;
-        gap: var(--Space-12);
-        margin: 0 calc(var(--Space-12) * -1);
-        padding: var(--Space-12);
-        border-radius: var(--Border-Radius-M);
-        background: var(--Color-Background-Page);
-        color: var(--Text-Neutral-Primary);
-        font-size: var(--Font-Size-M);
-        font-weight: var(--Font-Weight-Medium);
-        line-height: var(--Line-Height-Normal);
-    }
-
-    a.now:hover {
-        color: var(--Text-Hover);
-    }
-
-    .tile {
-        flex: none;
-        display: grid;
-        place-items: center;
-        width: var(--Size-Tile);
-        height: var(--Size-Tile);
-        border-radius: var(--Border-Radius-S);
-        background: var(--Color-Accent);
-        color: var(--Text-On-Accent);
-    }
-
-    .now-text {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .now-label {
-        color: var(--Text-Neutral-Secondary);
-        font-size: var(--Font-Size-S);
-        font-weight: var(--Font-Weight-Regular);
-    }
-
-    .experience {
-        display: grid;
-        gap: var(--Space-12);
+    .experience,
+    .body :global(dl) {
+        display: contents;
     }
 
     h3 {
-        margin: 0;
+        margin: var(--Space-Card-Group) 0 0;
         color: var(--Text-Neutral-Secondary);
-        font-size: var(--Font-Size-M);
-    }
-
-    @media (max-width: 600px) {
-        .blurb {
-            font-size: var(--Font-Size-M);
-        }
-    }
-
-    @media (max-height: 760px) {
-        .body {
-            gap: var(--Space-12);
-        }
+        font-size: var(--Font-Size-Card);
+        font-weight: var(--Font-Weight-Card);
     }
 
     @media (max-width: 375px) {
