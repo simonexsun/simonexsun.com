@@ -317,8 +317,13 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
         });
         window.addEventListener("pointercancel", endDrag);
 
+        let turnedAt = -Infinity;
         // Keeps the dots behind Safari's bars, for example after a tap on the clock, which scrolls to the top.
         function holdPage() {
+            // Turning an iPhone sideways drops the bars, and Safari then scrolls the page by itself.
+            if (!barSpace() && performance.now() - turnedAt < 700 && !drag && window.scrollY > 1) {
+                window.scrollTo({ top: 0, behavior: "instant" });
+            }
             const top = barSpace();
             if (top && !isZoomed() && Math.abs(window.scrollY - top) > 1) window.scrollTo({ top, behavior: "instant" });
         }
@@ -340,7 +345,10 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
             const top = window.scrollY - barSpace();
             const hadBars = page.hasAttribute("data-bars");
             if (page.toggleAttribute("data-bars", IPHONE && PHONE.matches && !scrolls)) holdPage();
-            else if (hadBars) window.scrollTo({ top, behavior: "instant" });
+            else if (hadBars) {
+                window.scrollTo({ top, behavior: "instant" });
+                turnedAt = performance.now();
+            }
         }
         new ResizeObserver(updateTouch).observe(root);
         window.addEventListener("resize", updateTouch);
@@ -589,6 +597,22 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
         }
     }
 
+    /* Phones: a row of holes above the cards. */
+    @media (max-width: 600px) {
+        .is-stacked .deck {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .is-stacked .pager {
+            order: -1;
+            align-self: center;
+            display: flex;
+            margin-bottom: var(--Space-24); /* Leaves room to snap onto the dots without touching the cards. */
+            translate: var(--snap-x, 0) var(--snap-y, 0px);
+        }
+    }
+
     .pager button {
         position: relative;
         width: var(--Size-Dot-Grid);
@@ -710,6 +734,23 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
     @media (max-height: 760px) {
         .is-stacked .next {
             margin-top: var(--Space-40);
+        }
+    }
+
+    /* Phones: about two more rows of dots above the button where they fit, and less space on the shortest screens. */
+    @media (max-width: 600px) and (min-height: 691px) {
+        .is-stacked .next {
+            margin-top: calc(var(--Space-40) + var(--Size-Dot-Grid));
+        }
+    }
+
+    @media (max-width: 600px) and (max-height: 650px) {
+        .is-stacked .pager {
+            margin-bottom: var(--Space-16);
+        }
+
+        .is-stacked .next {
+            margin-top: var(--Space-16);
         }
     }
 
