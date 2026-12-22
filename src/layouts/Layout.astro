@@ -151,4 +151,10 @@ const { home = false } = Astro.props;
     align-items: stretch;
     padding: 0 16px 24px;
   }
+
+  @media (max-height: 760px) {
+    .home main {
+      padding-bottom: 8px;
+    }
+  }
 </style>

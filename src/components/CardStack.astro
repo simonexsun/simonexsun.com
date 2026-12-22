@@ -10,43 +10,17 @@ interface Props {
 const { projects } = Astro.props;
 const nameOf = (project: CollectionEntry<"projects">) => project.data.card?.name ?? project.data.title;
 const labels = ["About Simone", ...projects.map(nameOf)];
-
-// Time each card stays in front. The About card has more to read.
-const ABOUT_DWELL = 8000;
-const PROJECT_DWELL = 4800;
 ---
 
-<section class="card-stack" aria-roledescription="carousel" aria-label="About Simone and selected work">
-    <div class="controls" hidden>
-        <p class="count"><span data-count>1</span> of {labels.length}</p>
-        <div class="segments">
-            {labels.map((label, i) => (
-                <button
-                    type="button"
-                    class:list={["segment", { "is-active": i === 0 }]}
-                    aria-label={`Show card ${i + 1} of ${labels.length}: ${label}`}
-                    aria-current={i === 0 ? "true" : undefined}
-                    data-label={label}
-                    style={`--dwell: ${i === 0 ? ABOUT_DWELL : PROJECT_DWELL}ms`}
-                >
-                    <span class="bar"><span class="fill"></span></span>
-                </button>
-            ))}
-        </div>
-        <button type="button" class="toggle" aria-label="Pause">
-            <svg class="icon-pause" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="1" /><rect x="9.5" y="3" width="3" height="10" rx="1" /></svg>
-            <svg class="icon-play" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.2v9.6a.6.6 0 0 0 .93.5l7.2-4.8a.6.6 0 0 0 0-1L5.93 2.700A.6.6 0 0 0 5 3.200z" /></svg>
-        </button>
-    </div>
-
+<section class="card-stack" aria-label="About Simone and selected work">
     <ol class="stack" role="list">
-        <li data-pos="0">
+        <li data-pos="0" data-label={labels[0]}>
             <div class="content">
                 <AboutCard projects={projects.map((project) => ({ id: project.id, name: nameOf(project) }))} />
             </div>
         </li>
         {projects.map((project, i) => (
-            <li data-pos={i + 1}>
+            <li data-pos={i + 1} data-label={labels[i + 1]}>
                 <div class="content"><StackProjectCard project={project} /></div>
             </li>
         ))}
@@ -57,7 +31,6 @@ const PROJECT_DWELL = 4800;
         (() => {
             const root = document.currentScript.closest(".card-stack");
             root.classList.add("is-stacked");
-            root.querySelector(".controls").hidden = false;
             root.querySelectorAll(".stack > li").forEach((card, i) => (card.inert = i > 0));
         })();
     </script>
@@ -66,166 +39,183 @@ const PROJECT_DWELL = 4800;
 </section>
 
 <script>
-    const LEAVE = [
-        { transform: "none", opacity: 1 },
-        { transform: "translateX(40px) rotate(3deg)", opacity: 0 },
-    ];
-    const SWIPE_DISTANCE = 60;
+    const SWIPE_DISTANCE = 50; // How far down a drag must go to change the card.
+    const WHEEL_DISTANCE = 30;
+    const MAX_FOLLOW = 100; // The card trails the pointer, up to this far.
 
     function initStack(root: HTMLElement) {
         const stack = root.querySelector<HTMLElement>(".stack")!;
         const cards = [...stack.querySelectorAll<HTMLElement>(":scope > li")];
-        const segments = [...root.querySelectorAll<HTMLButtonElement>(".segment")];
-        const toggle = root.querySelector<HTMLButtonElement>(".toggle")!;
-        const count = root.querySelector<HTMLElement>("[data-count]")!;
         const status = root.querySelector<HTMLElement>("[data-status]")!;
         const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+        if (cards.length < 2) return;
 
         let index = 0;
         let running: Animation[] = [];
 
-        // playing: the active segment fills, then the next card comes forward.
-        // paused: the fill is frozen and can resume.
-        // stopped: the visitor picked a card, so nothing moves until they press Play.
-        function setState(state: "playing" | "paused" | "stopped") {
-            root.dataset.state = state;
-            toggle.setAttribute("aria-label", state === "playing" ? "Pause" : "Play");
-        }
-
-        // Temporary reasons to freeze the fill while playing.
-        const holds = new Set<string>();
-        function hold(reason: string, on: boolean) {
-            if (on) holds.add(reason);
-            else holds.delete(reason);
-            root.toggleAttribute("data-held", holds.size > 0);
-        }
-
-        function show(next: number, direction: 1 | -1) {
-            if (next === index) return;
+        // Sends the front card down and off, starting from wherever it was dragged to.
+        function next(offset = 0) {
             running.forEach((animation) => animation.cancel());
             running = [];
 
             const outgoing = cards[index];
-            const incoming = cards[next];
-            index = next;
+            const hadFocus = outgoing.contains(document.activeElement);
+            const from = outgoing.style.transform || "none";
+            index = (index + 1) % cards.length;
+            const incoming = cards[index];
 
             cards.forEach((card, i) => {
                 const pos = (i - index + cards.length) % cards.length;
                 card.dataset.pos = String(pos);
                 card.inert = pos !== 0;
+                card.style.transform = "";
                 delete card.dataset.moving;
             });
-            segments.forEach((segment, i) => {
-                segment.classList.toggle("is-done", i < index);
-                segment.classList.toggle("is-active", i === index);
-                if (i === index) segment.setAttribute("aria-current", "true");
-                else segment.removeAttribute("aria-current");
-            });
-            count.textContent = String(index + 1);
+            if (hadFocus) incoming.querySelector("a")?.focus({ preventScroll: true });
+            status.textContent = `Card ${index + 1} of ${cards.length}: ${incoming.dataset.label}`;
 
             if (reducedMotion.matches) {
                 running.push(incoming.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 }));
                 return;
             }
 
-            // Forward: the front card slides off. Back: the previous card slides on.
-            const mover = direction === 1 ? outgoing : incoming;
-            mover.dataset.moving = "";
-            const slide = mover.animate(LEAVE, {
-                duration: 400,
-                easing: "cubic-bezier(.4, 0, 1, 1)",
-                direction: direction === 1 ? "normal" : "reverse",
-            });
+            outgoing.dataset.moving = "";
+            const slide = outgoing.animate(
+                [
+                    { transform: from, opacity: 1 },
+                    { transform: `translateY(${offset + 60}px) rotate(3deg)`, opacity: 0 },
+                ],
+                { duration: 400, easing: "cubic-bezier(.3, 0, .8, .6)" }
+            );
             slide.onfinish = () => {
-                delete mover.dataset.moving;
-                // After a jump the card can land in a visible place in the stack, so ease it in.
-                if (mover === outgoing && Number(mover.dataset.pos) < 3) {
-                    running.push(mover.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }));
+                delete outgoing.dataset.moving;
+                // In a short stack the card goes back to a visible place, so ease it in.
+                if (Number(outgoing.dataset.pos) < 3) {
+                    running.push(outgoing.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }));
                 }
             };
             running.push(slide);
         }
 
-        function step(direction: 1 | -1) {
-            show((index + direction + cards.length) % cards.length, direction);
+        // Swipe down by touch or mouse drag. Other directions are left to the browser.
+        let drag: { x: number; y: number; state: "pressed" | "swiping" | "ignored"; offset: number } | null = null;
+        let dragged = false;
+
+        function endDrag() {
+            if (drag?.state === "swiping") {
+                const card = cards[index];
+                card.style.transform = "";
+                delete card.dataset.moving;
+            }
+            drag = null;
         }
 
-        function choose(action: () => void) {
-            setState("stopped");
-            action();
-            status.textContent = `Card ${index + 1} of ${cards.length}: ${segments[index].dataset.label}`;
-        }
-
-        // The fill animation is the timer, so the bar and the swap can't drift apart.
-        root.addEventListener("animationend", (event) => {
-            if (event.animationName.includes("segment-fill") && root.dataset.state === "playing") step(1);
-        });
-
-        segments.forEach((segment, i) => {
-            segment.addEventListener("click", () => choose(() => show(i, i > index ? 1 : -1)));
-        });
-
-        toggle.addEventListener("click", () => {
-            setState(root.dataset.state === "playing" ? "paused" : "playing");
-        });
-
-        stack.addEventListener("pointerenter", (event) => {
-            if (event.pointerType === "mouse") hold("hover", true);
-        });
-        stack.addEventListener("pointerleave", () => hold("hover", false));
-        // Keyboard focus only: a clicked link keeps focus and would freeze the stack.
-        stack.addEventListener("focusin", (event) => {
-            hold("focus", (event.target as Element).matches(":focus-visible"));
-        });
-        stack.addEventListener("focusout", () => hold("focus", false));
-        document.addEventListener("visibilitychange", () => hold("hidden", document.hidden));
-
-        // Swipe. Vertical movement still scrolls the page (touch-action: pan-y).
-        let start: { x: number; y: number } | null = null;
-        let swiped = false;
         stack.addEventListener("pointerdown", (event) => {
-            swiped = false;
-            start = null;
-            if (event.pointerType === "mouse") return;
-            hold("touch", true);
-            // While zoomed in, a sideways drag is for reading, not changing cards.
+            endDrag();
+            dragged = false;
+            // While zoomed in, or scrolled down a small screen, a drag moves the page.
             const zoomed = (window.visualViewport?.scale ?? 1) > 1.01;
-            if (event.isPrimary && !zoomed) start = { x: event.clientX, y: event.clientY };
+            const scrolled = event.pointerType !== "mouse" && window.scrollY > 1;
+            if (!event.isPrimary || event.button !== 0 || zoomed || scrolled) return;
+            drag = { x: event.clientX, y: event.clientY, state: "pressed", offset: 0 };
         });
-        for (const type of ["pointerup", "pointercancel"] as const) {
-            window.addEventListener(type, () => {
-                start = null;
-                hold("touch", false);
-            });
-        }
-        stack.addEventListener("pointerup", (event) => {
-            if (!start || !event.isPrimary) return;
-            const dx = event.clientX - start.x;
-            const dy = event.clientY - start.y;
-            start = null;
-            if (Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) < Math.abs(dy)) return;
-            // Ignore the click some browsers send after a swipe, but not later ones.
-            swiped = true;
-            setTimeout(() => (swiped = false), 50);
-            choose(() => step(dx < 0 ? 1 : -1));
+
+        window.addEventListener("pointermove", (event) => {
+            if (!drag || drag.state === "ignored" || !event.isPrimary) return;
+            const dx = event.clientX - drag.x;
+            const dy = event.clientY - drag.y;
+            if (drag.state === "pressed") {
+                if (Math.hypot(dx, dy) < 5) return;
+                if (dy < Math.abs(dx)) {
+                    drag.state = "ignored";
+                    return;
+                }
+                drag.state = "swiping";
+                running.forEach((animation) => animation.finish());
+            }
+            if (reducedMotion.matches) return;
+            drag.offset = Math.min(Math.max(0, dy) * 0.6, MAX_FOLLOW);
+            const card = cards[index];
+            card.dataset.moving = "";
+            card.style.transform = `translateY(${drag.offset}px) rotate(${drag.offset * 0.015}deg)`;
         });
+
+        window.addEventListener("pointerup", (event) => {
+            if (!drag || drag.state === "pressed" || !event.isPrimary) {
+                drag = null;
+                return;
+            }
+            // Ignore the click that follows a drag, but not later ones.
+            dragged = true;
+            setTimeout(() => (dragged = false), 50);
+            if (drag.state === "ignored" || event.clientY - drag.y < SWIPE_DISTANCE) return endDrag();
+            const { offset } = drag;
+            drag = null;
+            next(offset);
+        });
+        window.addEventListener("pointercancel", endDrag);
+
+        // Once a downward swipe has started, stop the page scrolling or refreshing under it.
+        stack.addEventListener(
+            "touchmove",
+            (event) => {
+                if (drag?.state === "swiping" && event.cancelable) event.preventDefault();
+            },
+            { passive: false }
+        );
+        stack.addEventListener("dragstart", (event) => event.preventDefault());
         stack.addEventListener(
             "click",
             (event) => {
-                if (swiped) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                }
-                swiped = false;
+                if (!dragged) return;
+                event.preventDefault();
+                event.stopPropagation();
             },
             true
         );
 
-        reducedMotion.addEventListener("change", () => {
-            if (reducedMotion.matches) setState("stopped");
+        // Two-finger trackpad swipe or mouse wheel: one card per gesture. Browsers don't say which
+        // way the fingers moved (it depends on the "natural scrolling" setting), so both count.
+        let wheel = { at: 0, low: 0, total: 0, changedAt: 0, mode: "idle" as "idle" | "scroll" | "swipe" | "done" };
+        window.addEventListener(
+            "wheel",
+            (event) => {
+                if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+                const now = event.timeStamp;
+                const size = Math.abs(event.deltaY) * (event.deltaMode === 1 ? 16 : 1);
+                // Trackpad momentum fades out after a swipe, so a sharp rise from its low point is a new swipe.
+                const pushedAgain =
+                    wheel.mode === "done" && now - wheel.changedAt > 400 && size >= 30 && size > wheel.low * 4;
+                if (now - wheel.at > 200 || pushedAgain) {
+                    const page = document.documentElement;
+                    const room =
+                        event.deltaY > 0 ? page.scrollHeight - page.clientHeight - window.scrollY : window.scrollY;
+                    wheel.mode = room > 1 ? "scroll" : "swipe";
+                    wheel.total = 0;
+                }
+                wheel.at = now;
+                if (wheel.mode === "scroll") return;
+                event.preventDefault();
+                if (wheel.mode === "done") {
+                    wheel.low = Math.min(wheel.low, size);
+                    return;
+                }
+                wheel.total += size;
+                if (wheel.total < WHEEL_DISTANCE) return;
+                wheel.mode = "done";
+                wheel.changedAt = now;
+                wheel.low = size;
+                next();
+            },
+            { passive: false }
+        );
+
+        // Keyboard equivalent of swiping down.
+        window.addEventListener("keydown", (event) => {
+            if (event.key !== "ArrowDown" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            event.preventDefault();
+            next();
         });
-        hold("hidden", document.hidden);
-        setState(reducedMotion.matches ? "stopped" : "playing");
     }
 
     document.querySelectorAll<HTMLElement>(".card-stack").forEach(initStack);
@@ -236,125 +226,6 @@ const PROJECT_DWELL = 4800;
         width: 100%;
         max-width: 480px;
         margin: 0 auto;
-    }
-
-    /* Controls */
-    .controls {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        height: 44px;
-        margin-bottom: 4px;
-    }
-
-    .controls[hidden] {
-        display: none;
-    }
-
-    .count {
-        flex: none;
-        min-width: 2.6rem;
-        margin: 0;
-        font-size: 1rem;
-        font-weight: 400;
-        line-height: 1;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .segments {
-        flex: 1;
-        display: flex;
-    }
-
-    button {
-        appearance: none;
-        margin: 0;
-        padding: 0;
-        border: 0;
-        background: none;
-        color: var(--Text-Neutral-Secondary);
-        cursor: pointer;
-    }
-
-    button:focus-visible {
-        outline: 2px solid var(--Text-Hover);
-        outline-offset: -2px;
-        border-radius: 8px;
-    }
-
-    .segment {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        height: 44px;
-        padding: 0 2px;
-    }
-
-    .bar {
-        display: block;
-        width: 100%;
-        height: 3px;
-        border-radius: 2px;
-        background: #858589;
-        overflow: hidden;
-        transition: background-color 0.2s ease;
-    }
-
-    .segment:hover .bar {
-        background: #6c6c70;
-    }
-
-    .fill {
-        display: block;
-        height: 100%;
-        border-radius: inherit;
-        background: #1f1f1f;
-        transform: scaleX(0);
-        transform-origin: left;
-    }
-
-    .is-done .fill,
-    .is-active .fill {
-        transform: scaleX(1);
-    }
-
-    [data-state="playing"] .is-active .fill,
-    [data-state="paused"] .is-active .fill {
-        animation: segment-fill var(--dwell) linear both;
-    }
-
-    [data-state="paused"] .is-active .fill,
-    [data-held] .is-active .fill {
-        animation-play-state: paused;
-    }
-
-    @keyframes segment-fill {
-        from { transform: scaleX(0); }
-        to { transform: scaleX(1); }
-    }
-
-    .toggle {
-        flex: none;
-        display: grid;
-        place-items: center;
-        width: 44px;
-        height: 44px;
-        margin-right: -14px;
-    }
-
-    .toggle:hover {
-        color: var(--Text-Hover);
-    }
-
-    .icon-play,
-    [data-state="paused"] .icon-pause,
-    [data-state="stopped"] .icon-pause {
-        display: none;
-    }
-
-    [data-state="paused"] .icon-play,
-    [data-state="stopped"] .icon-play {
-        display: block;
     }
 
     /* Cards. Without JS this is a plain list. */
@@ -382,7 +253,9 @@ const PROJECT_DWELL = 4800;
     /* Stacked: every card shares one grid cell, so they all match the tallest. */
     .is-stacked .stack {
         margin-bottom: 28px;
-        touch-action: pan-y pinch-zoom;
+        user-select: none;
+        -webkit-user-select: none;
+        cursor: grab;
     }
 
     .is-stacked .stack > li {
@@ -401,6 +274,7 @@ const PROJECT_DWELL = 4800;
     .is-stacked .stack > [data-pos="1"] { --rank: 1; z-index: 2; opacity: 1; }
     .is-stacked .stack > [data-pos="2"] { --rank: 2; z-index: 1; opacity: 1; }
 
+    /* On top while dragged; once released, the next card comes to the front and this one slides out below. */
     .is-stacked .stack > [data-moving] { transition: none; }
     .is-stacked .stack > [data-moving]:not([data-pos="0"]) { z-index: 3; }
 
@@ -469,10 +343,6 @@ const PROJECT_DWELL = 4800;
         .is-stacked .stack > li,
         .is-stacked .content {
             transition: none;
-        }
-
-        .toggle {
-            display: none;
         }
     }
 </style>

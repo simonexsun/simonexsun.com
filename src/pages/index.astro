@@ -39,6 +39,12 @@ const projects = (await getCollection("projects", ({ data }) => !data.hidden)).s
         line-height: 1;
     }
 
+    @media (max-height: 760px) {
+        .all-work {
+            margin-top: 12px;
+        }
+    }
+
     /* Slightly deeper than --Text-Hover so it stays readable on grey. */
     .all-work:hover {
         color: #bf2e1c;

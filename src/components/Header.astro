@@ -183,13 +183,21 @@ const { home = false } = Astro.props;
         filter: brightness(0.93);
     }
 
+    /* Short screens: a slimmer homepage header lets the whole stack fit without scrolling. */
+    @media (max-height: 760px) {
+        nav.home {
+            padding-top: 18px;
+            padding-bottom: 18px;
+        }
+    }
+
     /* On small phones the homepage header stays one row so the card stack isn't pushed down. */
     @media (max-width: 375px) {
         nav.home {
             flex-direction: row;
             align-items: center;
             gap: 16px;
-            padding: 24px 16px;
+            padding: 16px;
         }
 
         .home #logo {
