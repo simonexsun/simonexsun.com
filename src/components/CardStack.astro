@@ -474,6 +474,7 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
     .is-stacked .next {
         display: block;
         min-width: calc(var(--Size-Dot-Grid) * 7); /* The slot it sits in, long enough for both labels. */
+        min-height: calc(var(--Size-Dot-Slot) - var(--Size-Dot-Grid) + var(--Size-Dot)); /* As tall as the slot looks. */
         margin: var(--Space-48) auto 0; /* Overlaps the room left for the cards peeking out. */
         padding: var(--Space-12);
         border: 0;
@@ -482,6 +483,7 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
         color: var(--Text-Neutral-Secondary);
         font-family: inherit;
         font-size: var(--Font-Size-S);
+        font-weight: var(--Font-Weight-Light);
         line-height: var(--Line-Height-None);
         cursor: pointer;
         transition: color var(--Duration-Fast) ease;

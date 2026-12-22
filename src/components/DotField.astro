@@ -37,10 +37,11 @@
         const grid = parseFloat(style.getPropertyValue("--Size-Dot-Grid"));
         const size = parseFloat(style.getPropertyValue("--Size-Dot"));
         const label = document.querySelector<HTMLElement>("[data-dot-slot]");
+        const slotShape = field.querySelector<HTMLElement>(".slot")!;
         const dots = new Map<string, Dot>();
         // Where the grid starts, and the slot, in pixels from the field's top left corner.
         const origin = { x: 0, y: 0 };
-        const slot = { x: 0, y: 0, width: 0, level: 0, target: 0 };
+        const slot = { x: 0, y: 0, width: 0, height: 0, level: 0, target: 0 };
         let corner: { col: number; row: number } | null = null;
         let scale = 0;
         let frame = 0;
@@ -55,7 +56,8 @@
                 const count = Math.ceil(width / grid);
                 slot.width = (count % 2 ? count : count + 1) * grid;
                 slot.x = (box.width - slot.width) / 2;
-                slot.y = Math.round(top - box.top + (height - grid) / 2);
+                slot.height = slotShape.offsetHeight;
+                slot.y = Math.round(top - box.top + (height - slot.height) / 2);
                 origin.y = slot.y % grid;
                 field.style.setProperty("--slot-top", `${slot.y}px`);
                 field.style.setProperty("--slot-width", `${slot.width}px`);
@@ -67,7 +69,7 @@
             context!.setTransform(scale, 0, 0, scale, 0, 0);
             context!.fillStyle = color;
             context!.strokeStyle = color;
-            context!.lineWidth = size;
+            context!.lineWidth = slot.height - (grid - size); // Leaves the usual gap around the slot.
             context!.lineCap = "round";
             draw();
         }
@@ -87,12 +89,12 @@
                 context!.fill();
             }
             // The slot has no single dots to tint.
-            context!.clearRect(slot.x, slot.y, slot.width, grid);
+            context!.clearRect(slot.x, slot.y, slot.width, slot.height);
             if (slot.level > 0) {
                 context!.globalAlpha = slot.level;
                 context!.beginPath();
-                context!.moveTo(slot.x + grid / 2, slot.y + grid / 2);
-                context!.lineTo(slot.x + slot.width - grid / 2, slot.y + grid / 2);
+                context!.moveTo(slot.x + slot.height / 2, slot.y + slot.height / 2);
+                context!.lineTo(slot.x + slot.width - slot.height / 2, slot.y + slot.height / 2);
                 context!.stroke();
             }
         }
@@ -208,7 +210,7 @@
         top: var(--slot-top, 0);
         left: calc(50% - var(--slot-width, 0px) / 2);
         width: var(--slot-width, 0);
-        height: var(--Size-Dot-Grid);
+        height: var(--Size-Dot-Slot);
         background: var(--Color-Background-Page);
         overflow: hidden;
     }
