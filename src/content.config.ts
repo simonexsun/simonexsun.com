@@ -13,10 +13,11 @@ const projects = defineCollection({
         cover: image(),
         coverAlt: z.string(),
         hidden: z.boolean().default(false),
-        // Homepage overrides; fall back to client (or title), role, description and cover
+        // Homepage overrides; fall back to client (or title), role, the year in date, description and cover
         card: z.object({
           company: z.string().optional(),
           role: z.string().optional(),
+          year: z.number().optional(),
           line: z.string().optional(),
           cover: image().optional(),
         }).optional(),
