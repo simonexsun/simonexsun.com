@@ -67,6 +67,7 @@
   --Size-Logo: 180px;
   --Size-Logo-Card: 270px; /* Shrinks to fit on phones. */
   --Size-Card: 480px;
+  --Size-Title-Card: 360px; /* How wide a project title runs before it wraps. */
   --Size-Embed: 400px;
   --Size-Embed-Tall: min(720px, 85vh);
   --Size-Dot: 20px;

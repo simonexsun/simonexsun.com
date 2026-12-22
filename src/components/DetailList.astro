@@ -2,12 +2,14 @@
 // "Label ........ value" rows. A row with an href links as a whole. A row without a value shows the slot.
 interface Props {
     rows: { label: string; value?: string; href?: string }[];
+    /** Which side stands out in medium. The other side is light gray. */
+    strong?: "label" | "value";
 }
 
-const { rows } = Astro.props;
+const { rows, strong = "value" } = Astro.props;
 ---
 
-<dl>
+<dl class:list={{ "strong-label": strong === "label" }}>
     {rows.map(({ label, value, href }) => (
         <div class:list={{ slotted: value === undefined }}>
             <dt>{href ? <a href={href} draggable="false">{label}</a> : label}</dt>
@@ -59,8 +61,22 @@ const { rows } = Astro.props;
         text-wrap: balance;
     }
 
-    a {
+    /* :where keeps this weaker than the hover color below. */
+    :where(.strong-label) div {
+        color: var(--Text-Neutral-Secondary);
+    }
+
+    .strong-label dt {
         color: var(--Text-Neutral-Primary);
+        font-weight: var(--Font-Weight-Medium);
+    }
+
+    .strong-label dd {
+        font-weight: var(--Font-Weight-Card);
+    }
+
+    a {
+        color: inherit;
     }
 
     /* The link covers its whole row. Other rows stay unpositioned, so a link around the list can cover them. */

@@ -33,12 +33,14 @@ const rows = [
         />
     </div>
     <div class="body">
-        <div class="title-row">
-            <h2><a href={`/projects/${project.id}`} draggable="false">{title}</a></h2>
-            <!-- A visual cue: the title link already covers the whole card. -->
-            <span class="case-study" aria-hidden="true">Case Study →</span>
+        <div class="intro">
+            <div class="title-row">
+                <h2><a href={`/projects/${project.id}`} draggable="false">{title}</a></h2>
+                <!-- A visual cue: the title link already covers the whole card. -->
+                <span class="case-study" aria-hidden="true">Case Study →</span>
+            </div>
+            <p>{card?.line ?? description}</p>
         </div>
-        <p>{card?.line ?? description}</p>
         <div class="details"><DetailList rows={rows} /></div>
     </div>
 </article>
@@ -77,8 +79,17 @@ const rows = [
         flex: 1;
         display: flex;
         flex-direction: column;
+        padding: 0 var(--Space-16) var(--Space-16);
+    }
+
+    /* Centered between the cover and the divider, whatever height the stack gives the card. */
+    .intro {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
         gap: var(--Space-8);
-        padding: var(--Space-16);
+        padding-block: var(--Space-12);
     }
 
     .title-row {
@@ -90,6 +101,7 @@ const rows = [
     }
 
     h2 {
+        max-width: var(--Size-Title-Card);
         margin: 0;
         font-size: var(--Font-Size-L);
         text-wrap: balance;
@@ -151,7 +163,6 @@ const rows = [
     }
 
     .details {
-        margin-top: auto;
         padding-top: var(--Space-16);
         border-top: var(--Border-Default);
     }
