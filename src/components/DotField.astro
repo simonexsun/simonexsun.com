@@ -1,7 +1,8 @@
 ---
 // Decorative background: the logo's dot grid, scaled up. The resting dots are CSS; the canvas
 // tints the dots around the pointer that make up the logo's S. Under an element marked
-// data-dot-slot, the dots merge into one long slot, and the grid lines up with that element.
+// data-dot-slot, the dots merge into one long slot, and the grid lines up with that element. Hovering
+// the element tints the slot instead of the S.
 ---
 
 <div class="dot-field" aria-hidden="true">
@@ -20,8 +21,9 @@
     const RADIUS = 0.41; // A share of the grid size: the dot's face, leaving its pressed-in edge visible.
     const FADE_MS = 125;
 
-    // A tinted dot fading in or out.
-    type Dot = { col: number; row: number; level: number; target: number };
+    // A tint fading in or out.
+    type Tint = { level: number; target: number };
+    type Dot = Tint & { col: number; row: number };
 
     const pixelScale = () => Math.min(devicePixelRatio, 2);
 
@@ -34,11 +36,11 @@
         const style = getComputedStyle(field);
         const color = style.color;
         const grid = parseFloat(style.getPropertyValue("--Size-Dot-Grid"));
-        const label = document.querySelector("[data-dot-slot]");
+        const label = document.querySelector<HTMLElement>("[data-dot-slot]");
         const dots = new Map<string, Dot>();
         // Where the grid starts, and the slot, in pixels from the field's top left corner.
         const origin = { x: 0, y: 0 };
-        const slot = { x: 0, y: 0, width: 0 };
+        const slot = { x: 0, y: 0, width: 0, level: 0, target: 0 };
         let corner: { col: number; row: number } | null = null;
         let scale = 0;
         let frame = 0;
@@ -64,6 +66,9 @@
             canvas.height = Math.round(field.clientHeight * scale);
             context!.setTransform(scale, 0, 0, scale, 0, 0);
             context!.fillStyle = color;
+            context!.strokeStyle = color;
+            context!.lineWidth = RADIUS * grid * 2;
+            context!.lineCap = "round";
             draw();
         }
 
@@ -83,22 +88,38 @@
             }
             // The slot has no single dots to tint.
             context!.clearRect(slot.x, slot.y, slot.width, grid);
+            if (slot.level > 0) {
+                context!.globalAlpha = slot.level;
+                context!.beginPath();
+                context!.moveTo(slot.x + grid / 2, slot.y + grid / 2);
+                context!.lineTo(slot.x + slot.width - grid / 2, slot.y + grid / 2);
+                context!.stroke();
+            }
         }
 
         function tick(now: number) {
             // The first frame's timestamp can be earlier than `last`, so never step backward.
             const change = Math.max(0, Math.min(now - last, 50)) / FADE_MS;
             last = now;
-            let settled = true;
+            const fade = (tint: Tint) => {
+                const gap = tint.target - tint.level;
+                tint.level += Math.sign(gap) * Math.min(Math.abs(gap), change);
+                return tint.level === tint.target;
+            };
+            let settled = fade(slot);
             for (const [key, dot] of dots) {
-                const gap = dot.target - dot.level;
-                dot.level += Math.sign(gap) * Math.min(Math.abs(gap), change);
-                if (dot.level !== dot.target) settled = false;
+                if (!fade(dot)) settled = false;
                 else if (dot.target === 0) dots.delete(key);
             }
             draw();
             // Nothing runs while the dots are at rest.
             frame = settled ? 0 : requestAnimationFrame(tick);
+        }
+
+        function start() {
+            if (frame) return;
+            last = performance.now();
+            frame = requestAnimationFrame(tick);
         }
 
         // Shows the S with its top left corner at this grid position.
@@ -121,16 +142,19 @@
                     })
                 );
             }
-            if (!frame) {
-                last = performance.now();
-                frame = requestAnimationFrame(tick);
-            }
+            start();
+        }
+
+        function lightSlot(on: boolean) {
+            slot.target = on ? 1 : 0;
+            start();
         }
 
         window.addEventListener(
             "pointermove",
             (event) => {
                 if (event.pointerType === "touch" || reducedMotion.matches) return;
+                if (label?.contains(event.target as Node)) return show(null);
                 // Centered on the pointer, as closely as the grid allows.
                 const half = LOGO.length / 2;
                 const box = field.getBoundingClientRect();
@@ -142,6 +166,8 @@
             { passive: true }
         );
         document.documentElement.addEventListener("pointerleave", () => show(null));
+        label?.addEventListener("pointerenter", (event) => lightSlot(event.pointerType !== "touch"));
+        label?.addEventListener("pointerleave", () => lightSlot(false));
         reducedMotion.addEventListener("change", () => show(null));
 
         // The label moves when the page or the content above it changes size, and grows with its text.

@@ -42,6 +42,7 @@ Every color, font, size, space, border, corner, shadow and transition lives in `
 
 - `CardStack` - the homepage stack: `AboutCard` first, then a `ProjectCard` per project. The header, on every other page, links to `/#work` and `/#about`
 - `DetailList` - the "label ........ value" rows on both kinds of card
+- `SocialLinks` - the profile icons on the About card and the About page. Edit the links there
 - `HeroSection`, `StoryBlock`, `HorizontalBreak`, `Embed` - building blocks for project pages
 
 ## 📁 Project Management

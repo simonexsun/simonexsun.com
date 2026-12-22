@@ -1,7 +1,8 @@
 /*
  * Design tokens: the only place for raw visual values. Components use var(--…).
  *
- * Media queries can't read variables, so the site sticks to three breakpoints:
+ * Media queries can't read variables, so the site sticks to four breakpoints:
+ *   900px wide   desktop and up (wider homepage cards)
  *   600px wide   phones
  *   375px wide   small phones
  *   760px tall   short windows (homepage only)
@@ -114,6 +115,19 @@
   --Duration-Slow: 0.5s;
   --Duration-Card: 0.8s;
   --Ease-Out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 900px) {
+  :root {
+    --Size-Card: 640px;
+  }
+}
+
+/* Short laptop windows: narrower cards have shorter covers, so the stack still fits. */
+@media (min-width: 900px) and (max-height: 760px) {
+  :root {
+    --Size-Card: 560px;
+  }
 }
 
 @media (max-width: 600px) {

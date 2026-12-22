@@ -1,7 +1,7 @@
 ---
-// "Label ........ value" rows. A row with an href links as a whole.
+// "Label ........ value" rows. A row with an href links as a whole. A row without a value shows the slot.
 interface Props {
-    rows: { label: string; value: string; href?: string }[];
+    rows: { label: string; value?: string; href?: string }[];
 }
 
 const { rows } = Astro.props;
@@ -9,9 +9,9 @@ const { rows } = Astro.props;
 
 <dl>
     {rows.map(({ label, value, href }) => (
-        <div>
+        <div class:list={{ slotted: value === undefined }}>
             <dt>{href ? <a href={href} draggable="false">{label}</a> : label}</dt>
-            <dd>{value}</dd>
+            <dd>{value ?? <slot />}</dd>
         </div>
     ))}
 </dl>
@@ -30,6 +30,10 @@ const { rows } = Astro.props;
         color: var(--Text-Neutral-Primary);
         font-size: var(--Font-Size-M);
         line-height: var(--Line-Height-Normal);
+    }
+
+    .slotted {
+        align-items: center;
     }
 
     dt {

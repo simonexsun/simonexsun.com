@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import portrait from "../assets/portrait-face.jpg";
 import DetailList from "./DetailList.astro";
+import SocialLinks from "./SocialLinks.astro";
 
 interface Props {
     experience: { id: string; company: string; role: string }[];
@@ -17,21 +18,23 @@ const Now = currentProject ? "a" : "div";
 <article class="about-card">
     <header>
         <img class="logo" src="/favicon.png?v=3" alt="" width="48" height="48" />
-        <div>
-            <h2><a href="/about" draggable="false">Simone X Sun</a></h2>
-            <p>simonexsun.com</p>
-        </div>
+        <h2><a href="/about" draggable="false">Simone X Sun</a></h2>
         <Image class="photo" src={portrait} alt="Simone Sun" width={64} height={64} densities={[1, 2, 3]} loading="eager" draggable="false" />
+        <p class="blurb">
+            Simone Sun is a <em>product designer</em> and <em>prototyper</em> based in Brooklyn, NY.
+            She designs digital products and prototypes them with code.
+        </p>
     </header>
 
     <div class="body">
         <DetailList
             rows={[
-                { label: "Role", value: "Design engineer" },
                 { label: "Based in", value: "Brooklyn, NY" },
-                { label: "Background", value: "AR/VR, prototyping" },
+                { label: "Links" },
             ]}
-        />
+        >
+            <SocialLinks only={["LinkedIn", "GitHub"]} />
+        </DetailList>
 
         <Now class="now" href={currentProject && `/projects/${currentProject.id}`}>
             <span class="tile" aria-hidden="true">
@@ -67,7 +70,8 @@ const Now = currentProject ? "a" : "div";
     }
 
     header {
-        display: flex;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
         align-items: center;
         gap: var(--Space-12);
         padding: var(--Space-16) var(--Space-24);
@@ -86,7 +90,6 @@ const Now = currentProject ? "a" : "div";
         flex: none;
         width: var(--Size-Avatar);
         height: var(--Size-Avatar);
-        margin-left: auto;
         border-radius: var(--Border-Radius-Full);
         object-fit: cover;
     }
@@ -110,10 +113,20 @@ const Now = currentProject ? "a" : "div";
         outline: var(--Border-Focus);
     }
 
-    header p {
-        margin: var(--Space-4) 0 0;
-        font-size: var(--Font-Size-S);
+    .blurb {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: var(--Font-Size-L);
         font-weight: var(--Font-Weight-Regular);
+        line-height: var(--Line-Height-Normal);
+        white-space: normal;
+        text-wrap: pretty;
+    }
+
+    em {
+        color: var(--Color-Accent);
+        font-style: normal;
+        font-weight: var(--Font-Weight-Medium);
     }
 
     .body {
@@ -174,6 +187,18 @@ const Now = currentProject ? "a" : "div";
         margin: 0;
         color: var(--Text-Neutral-Secondary);
         font-size: var(--Font-Size-M);
+    }
+
+    @media (max-width: 600px) {
+        .blurb {
+            font-size: var(--Font-Size-M);
+        }
+    }
+
+    @media (max-height: 760px) {
+        .body {
+            gap: var(--Space-12);
+        }
     }
 
     @media (max-width: 375px) {
