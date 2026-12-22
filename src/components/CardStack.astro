@@ -89,13 +89,22 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
     const WHEEL_SLOP = 6; // Fingers wobble at the start of a swipe, so wait this far before picking a direction.
     const MAX_FOLLOW = 100; // The card trails the pointer, up to this far.
 
-    // Up and right bring the next card, down and left bring back the previous one.
-    type Direction = "up" | "right" | "down" | "left";
+    // Up and right bring the next card, down and left bring back the previous one. A finger is different:
+    // swiping sideways takes the top card off the deck, whichever way it goes.
+    type Direction = "up" | "right" | "down" | "left" | "off-left" | "off-right";
     const isBack = (direction: Direction) => direction === "down" || direction === "left";
+    const isOff = (direction: Direction) => direction === "off-left" || direction === "off-right";
 
     // Where a card coming back starts: above, or on the right, where a swipe right sends it.
     const startOf = (direction: Direction, left = 1) =>
         `${direction === "left" ? `translateX(${100 * left}px)` : `translateY(${-100 * left}px)`} rotate(${3 * left}deg)`;
+
+    // Where the front card goes as it leaves: the way it was swiped.
+    function awayOf(direction: Direction, distance: number, angle: number) {
+        if (direction === "right" || direction === "off-right") return `translateX(${distance}px) rotate(${angle}deg)`;
+        if (direction === "off-left") return `translateX(${-distance}px) rotate(${-angle}deg)`;
+        return `translateY(${-distance}px) rotate(${angle}deg)`;
+    }
 
     type Drag = {
         x: number;
@@ -202,16 +211,20 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
                 return;
             }
 
-            // The front card slides off behind the next one.
-            const distance = offset + 60;
-            const away = direction === "right" ? `translateX(${distance}px)` : `translateY(${-distance}px)`;
-            outgoing.dataset.moving = "";
+            // The front card slides off behind the next one, or stays on top and leaves the screen.
+            const off = isOff(direction);
+            const offScreen = (window.innerWidth + outgoing.offsetWidth) / 2 + 60; // Past the edge, tilted.
+            outgoing.dataset.moving = off ? "off" : "";
             const slide = outgoing.animate(
                 [
                     { transform: from || "none", opacity: 1 },
-                    { transform: `${away} rotate(3deg)`, opacity: 0 },
+                    off
+                        ? { transform: awayOf(direction, offScreen, 8), opacity: 1 }
+                        : { transform: awayOf(direction, offset + 60, 3), opacity: 0 },
                 ],
-                { duration: 400, easing: "cubic-bezier(.3, 0, .8, .6)" }
+                off
+                    ? { duration: 350, easing: "cubic-bezier(.2, .4, .6, 1)" }
+                    : { duration: 400, easing: "cubic-bezier(.3, 0, .8, .6)" }
             );
             slide.onfinish = () => {
                 delete outgoing.dataset.moving;
@@ -236,7 +249,8 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
 
         // Moves the front card with the pointer, or pulls the previous card back in.
         function follow({ direction, distance }: Drag) {
-            const offset = Math.min(Math.max(0, distance) * 0.6, MAX_FOLLOW);
+            // A card being taken off stays under the finger.
+            const offset = isOff(direction) ? Math.max(0, distance) : Math.min(Math.max(0, distance) * 0.6, MAX_FOLLOW);
             if (reducedMotion.matches) return offset;
             if (isBack(direction)) {
                 const left = 1 - offset / MAX_FOLLOW;
@@ -247,8 +261,7 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
             } else {
                 const card = cards[index];
                 card.dataset.moving = "";
-                const shift = direction === "right" ? `translateX(${offset}px)` : `translateY(${-offset}px)`;
-                card.style.transform = `${shift} rotate(${offset * 0.015}deg)`;
+                card.style.transform = awayOf(direction, offset, offset * 0.015);
             }
             return offset;
         }
@@ -290,7 +303,9 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
                 if (Math.hypot(dx, dy) < (event.pointerType === "mouse" ? MOUSE_SLOP : TOUCH_SLOP)) return;
                 moved = true;
                 const sideways = Math.abs(dx) > Math.abs(dy);
-                drag.direction = sideways ? (dx > 0 ? "right" : "left") : dy < 0 ? "up" : "down";
+                const [left, right] =
+                    event.pointerType === "touch" ? (["off-left", "off-right"] as const) : (["left", "right"] as const);
+                drag.direction = sideways ? (dx > 0 ? right : left) : dy < 0 ? "up" : "down";
                 const scrolls = event.pointerType !== "mouse" && canScroll(drag.direction);
                 if (scrolls) {
                     drag.state = "ignored";
@@ -299,7 +314,8 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
                 drag.state = "swiping";
                 settle();
             }
-            drag.distance = { up: -dy, right: dx, down: dy, left: -dx }[drag.direction];
+            const distances = { up: -dy, right: dx, down: dy, left: -dx, "off-left": -dx, "off-right": dx };
+            drag.distance = distances[drag.direction];
             follow(drag);
         });
 
@@ -545,7 +561,8 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
     /* On top while dragged; once released, the next card comes to the front and this one slides out behind it. */
     .is-stacked .stack > [data-moving] { transition: none; }
     .is-stacked .stack > [data-moving]:not([data-pos="0"]) { z-index: 3; }
-    .is-stacked .stack > [data-moving="back"][data-pos] { z-index: 5; }
+    .is-stacked .stack > [data-moving="back"][data-pos],
+    .is-stacked .stack > [data-moving="off"][data-pos] { z-index: 5; }
 
     .is-stacked .content {
         opacity: var(--Opacity-Faint);
