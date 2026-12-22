@@ -82,10 +82,14 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
     const WHEEL_DISTANCE = 30;
     const WHEEL_SLOP = 6; // Fingers wobble at the start of a swipe, so wait this far before picking a direction.
     const MAX_FOLLOW = 100; // The card trails the pointer, up to this far.
-    const ABOVE = "translateY(-100px) rotate(3deg)"; // Where a card coming back starts.
 
-    // Up and right bring the next card, down brings back the previous one.
-    type Direction = "up" | "right" | "down";
+    // Up and right bring the next card, down and left bring back the previous one.
+    type Direction = "up" | "right" | "down" | "left";
+    const isBack = (direction: Direction) => direction === "down" || direction === "left";
+
+    // Where a card coming back starts: above, or on the right, where a swipe right sends it.
+    const startOf = (direction: Direction, left = 1) =>
+        `${direction === "left" ? `translateX(${100 * left}px)` : `translateY(${-100 * left}px)`} rotate(${3 * left}deg)`;
 
     type Drag = {
         x: number;
@@ -141,8 +145,8 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
             }
         }
 
-        function change(direction: Direction, offset = 0, target = neighbor(direction === "down" ? -1 : 1)) {
-            const back = direction === "down";
+        function change(direction: Direction, offset = 0, target = neighbor(isBack(direction) ? -1 : 1)) {
+            const back = isBack(direction);
             const outgoing = cards[index];
             const incoming = cards[target];
             const hadFocus = outgoing.contains(document.activeElement);
@@ -172,11 +176,11 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
             }
 
             if (back) {
-                // The previous card slides back down onto the stack.
+                // The previous card slides back onto the stack.
                 incoming.dataset.moving = "back";
                 const slide = incoming.animate(
                     [
-                        { transform: from || ABOVE, opacity: fromOpacity },
+                        { transform: from || startOf(direction), opacity: fromOpacity },
                         { opacity: 1, offset: 0.3 },
                         { transform: "none", opacity: 1 },
                     ],
@@ -215,19 +219,19 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
             })
         );
 
-        // Touch swipe or mouse drag. A swipe left is left to the browser.
+        // Touch swipe or mouse drag.
         let moved = false; // The pointer went too far for a click.
         let dragged = false;
 
-        // Moves the front card with the pointer, or pulls the previous card down from above.
+        // Moves the front card with the pointer, or pulls the previous card back in.
         function follow({ direction, distance }: Drag) {
             const offset = Math.min(Math.max(0, distance) * 0.6, MAX_FOLLOW);
             if (reducedMotion.matches) return offset;
-            if (direction === "down") {
+            if (isBack(direction)) {
                 const left = 1 - offset / MAX_FOLLOW;
                 const card = cards[neighbor(-1)];
                 card.dataset.moving = "back";
-                card.style.transform = `translateY(${-100 * left}px) rotate(${3 * left}deg)`;
+                card.style.transform = startOf(direction, left);
                 card.style.opacity = String(Math.min(1, (1 - left) * 4));
             } else {
                 const card = cards[index];
@@ -244,9 +248,10 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
                 const card = cards[neighbor(-1)];
                 const { transform, opacity } = card.style;
                 settle();
-                if (drag.direction === "down" && transform) {
+                if (isBack(drag.direction) && transform) {
                     card.dataset.moving = "back";
-                    const slide = card.animate([{ transform, opacity }, { transform: ABOVE, opacity: 0 }], 200);
+                    const away = { transform: startOf(drag.direction), opacity: 0 };
+                    const slide = card.animate([{ transform, opacity }, away], 200);
                     slide.onfinish = () => delete card.dataset.moving;
                     running.push(slide);
                 }
@@ -274,16 +279,16 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
                 if (Math.hypot(dx, dy) < (event.pointerType === "mouse" ? MOUSE_SLOP : TOUCH_SLOP)) return;
                 moved = true;
                 const sideways = Math.abs(dx) > Math.abs(dy);
-                drag.direction = sideways ? "right" : dy < 0 ? "up" : "down";
+                drag.direction = sideways ? (dx > 0 ? "right" : "left") : dy < 0 ? "up" : "down";
                 const scrolls = event.pointerType !== "mouse" && canScroll(drag.direction);
-                if ((sideways && dx < 0) || scrolls) {
+                if (scrolls) {
                     drag.state = "ignored";
                     return;
                 }
                 drag.state = "swiping";
                 settle();
             }
-            drag.distance = drag.direction === "right" ? dx : drag.direction === "up" ? -dy : dy;
+            drag.distance = { up: -dy, right: dx, down: dy, left: -dx }[drag.direction];
             follow(drag);
         });
 
@@ -353,18 +358,17 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
                 const deltaY = event.deltaY * unit;
                 const size = Math.max(Math.abs(deltaX), Math.abs(deltaY));
                 const sideways = Math.abs(deltaX) > Math.abs(deltaY);
-                const direction: Direction = sideways ? "right" : deltaY > 0 ? "up" : "down";
+                const direction: Direction = sideways ? (deltaX < 0 ? "right" : "left") : deltaY > 0 ? "up" : "down";
                 const onCards = root.contains(event.target as Node);
                 wheel.at = now;
 
                 // Trackpad momentum fades out after a swipe, so a sharp rise from its low point is a new
-                // swipe. So is a turn from up to down, or back.
+                // swipe. So is a turn back the other way.
                 const pushedAgain =
                     wheel.mode === "done" && now - wheel.changedAt > 400 && size >= 30 && size > wheel.low * 4;
                 const turned =
                     wheel.mode !== "pending" &&
-                    !sideways &&
-                    wheel.direction !== "right" &&
+                    sideways === (wheel.direction === "right" || wheel.direction === "left") &&
                     direction !== wheel.direction &&
                     size >= 10;
                 if (gap > 200 || pushedAgain || turned) {
@@ -387,20 +391,19 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
                 if (wheel.mode === "pending") {
                     if (Math.max(Math.abs(wheel.x), Math.abs(wheel.y)) < WHEEL_SLOP) {
                         // Hold off the browser's own response, unless this can only be meant for the page.
-                        if (sideways ? onCards && deltaX < 0 : onCards || !canScroll(direction)) event.preventDefault();
+                        if (onCards || (!sideways && !canScroll(direction))) event.preventDefault();
                         return;
                     }
                     const across = Math.abs(wheel.x) > Math.abs(wheel.y);
-                    wheel.direction = across ? "right" : wheel.y > 0 ? "up" : "down";
-                    // Swiping right away from the cards still goes back in browser history.
-                    const ignored = across ? wheel.x > 0 || !onCards : canScroll(wheel.direction);
+                    wheel.direction = across ? (wheel.x < 0 ? "right" : "left") : wheel.y > 0 ? "up" : "down";
+                    // Away from the cards, swiping sideways still goes back and forward in browser history.
+                    const ignored = across ? !onCards : canScroll(wheel.direction);
                     wheel.mode = ignored ? "ignored" : "swipe";
                     if (ignored) return;
                 }
 
                 event.preventDefault();
-                const distance =
-                    wheel.direction === "right" ? -wheel.x : wheel.direction === "up" ? wheel.y : -wheel.y;
+                const distance = { up: wheel.y, right: -wheel.x, down: -wheel.y, left: wheel.x }[wheel.direction];
                 if (distance < WHEEL_DISTANCE) return;
                 wheel.mode = "done";
                 wheel.changedAt = now;
@@ -411,7 +414,12 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
         );
 
         // Keyboard equivalents. Like swiping, the arrows scroll a small screen first.
-        const keys: Record<string, Direction> = { ArrowUp: "up", ArrowRight: "right", ArrowDown: "down" };
+        const keys: Record<string, Direction> = {
+            ArrowUp: "up",
+            ArrowRight: "right",
+            ArrowDown: "down",
+            ArrowLeft: "left",
+        };
         window.addEventListener("keydown", (event) => {
             if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
             const direction = keys[event.key];
