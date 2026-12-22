@@ -47,11 +47,13 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
             root.classList.add("is-stacked");
             const cards = [...root.querySelectorAll(".stack > li")];
             const linked = cards.findIndex(({ id }) => id && `#${id}` === location.hash);
+            // Coming back from a case study shows the card it was opened from.
+            const first = cards[history.state?.card] ? history.state.card : Math.max(linked, 0);
             cards.forEach((card, i) => {
                 // Stacked cards sit at an offset, so the script below scrolls to them instead of the browser.
                 if (card.id) card.dataset.hash = `#${card.id}`;
                 card.removeAttribute("id");
-                const pos = (i - Math.max(linked, 0) + cards.length) % cards.length;
+                const pos = (i - first + cards.length) % cards.length;
                 card.dataset.pos = pos;
                 card.inert = pos > 0;
             });
@@ -74,6 +76,8 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
 </section>
 
 <script>
+    const MOUSE_SLOP = 5; // Movement up to this far is still a click.
+    const TOUCH_SLOP = 10; // Fingers slip more, so a tap gets more room.
     const SWIPE_DISTANCE = 50; // How far a drag must go to change the card.
     const WHEEL_DISTANCE = 30;
     const WHEEL_SLOP = 6; // Fingers wobble at the start of a swipe, so wait this far before picking a direction.
@@ -82,6 +86,14 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
 
     // Up and right bring the next card, down brings back the previous one.
     type Direction = "up" | "right" | "down";
+
+    type Drag = {
+        x: number;
+        y: number;
+        state: "pressed" | "swiping" | "ignored";
+        direction: Direction;
+        distance: number;
+    };
 
     const roomBelow = () => {
         const page = document.documentElement;
@@ -105,6 +117,7 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
 
         let index = cards.findIndex((card) => card.dataset.pos === "0");
         let running: Animation[] = [];
+        let drag: Drag | null = null;
         const neighbor = (step: 1 | -1) => (index + step + cards.length) % cards.length;
 
         function updateControls() {
@@ -137,6 +150,7 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
             const from = (back ? incoming : outgoing).style.transform;
             const fromOpacity = incoming.style.opacity || "0";
             settle();
+            drag = null; // The wheel or a key can change the card mid-drag; letting go must not change it again.
 
             index = cards.indexOf(incoming);
             cards.forEach((card, i) => {
@@ -145,10 +159,10 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
                 card.inert = pos !== 0;
             });
             if (hadFocus) incoming.querySelector("a")?.focus({ preventScroll: true });
-            // Once swiped away from, a linked card can be linked to again.
-            if (location.hash && location.hash !== incoming.dataset.hash) {
-                history.replaceState(history.state, "", location.pathname + location.search);
-            }
+            // Remembers the card for when the page is loaded again. Once swiped away from, a linked card can
+            // be linked to again.
+            const hash = location.hash === incoming.dataset.hash ? location.hash : "";
+            history.replaceState({ ...history.state, card: index }, "", location.pathname + location.search + hash);
             updateControls();
             status.textContent = `Card ${index + 1} of ${cards.length}: ${incoming.dataset.label}`;
 
@@ -202,14 +216,7 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
         );
 
         // Touch swipe or mouse drag. A swipe left is left to the browser.
-        type Drag = {
-            x: number;
-            y: number;
-            state: "pressed" | "swiping" | "ignored";
-            direction: Direction;
-            distance: number;
-        };
-        let drag: Drag | null = null;
+        let moved = false; // The pointer went too far for a click.
         let dragged = false;
 
         // Moves the front card with the pointer, or pulls the previous card down from above.
@@ -249,11 +256,16 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
 
         // Listens on the whole section, since the button says to swipe too.
         root.addEventListener("pointerdown", (event) => {
-            if (!event.isPrimary) return endDrag();
-            dragged = false;
+            if (!event.isPrimary) return;
+            moved = dragged = false;
             // Control-click opens the context menu on a Mac.
             if (event.button !== 0 || event.ctrlKey || isZoomed()) return;
             drag = { x: event.clientX, y: event.clientY, state: "pressed", direction: "up", distance: 0 };
+        });
+
+        // A second finger means a pinch, even when it lands outside the cards.
+        window.addEventListener("pointerdown", (event) => {
+            if (!event.isPrimary) endDrag();
         });
 
         window.addEventListener("pointermove", (event) => {
@@ -263,7 +275,8 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
             const dx = event.clientX - drag.x;
             const dy = event.clientY - drag.y;
             if (drag.state === "pressed") {
-                if (Math.hypot(dx, dy) < 5) return;
+                if (Math.hypot(dx, dy) < (event.pointerType === "mouse" ? MOUSE_SLOP : TOUCH_SLOP)) return;
+                moved = true;
                 const sideways = Math.abs(dx) > Math.abs(dy);
                 drag.direction = sideways ? "right" : dy < 0 ? "up" : "down";
                 const scrolls = event.pointerType !== "mouse" && canScroll(drag.direction);
@@ -280,22 +293,30 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
 
         window.addEventListener("pointerup", (event) => {
             if (!event.isPrimary) return;
-            if (!drag || drag.state === "pressed") {
-                drag = null;
-                return;
+            if (moved) {
+                // Ignore the click that follows a drag, but not later ones.
+                moved = false;
+                dragged = true;
+                setTimeout(() => (dragged = false), 50);
             }
-            // Ignore the click that follows a drag, but not later ones.
-            dragged = true;
-            setTimeout(() => (dragged = false), 50);
-            if (drag.state === "ignored" || drag.distance < SWIPE_DISTANCE) return endDrag();
+            if (drag?.state !== "swiping" || drag.distance < SWIPE_DISTANCE) return endDrag();
             const { direction } = drag;
-            const offset = follow(drag);
-            drag = null;
-            change(direction, offset);
+            change(direction, follow(drag));
         });
         window.addEventListener("pointercancel", endDrag);
 
-        // Once a swipe has started, stop the page scrolling or refreshing under it.
+        // Safari picks scrolling or swiping on the very first movement, so tell it beforehand which touches
+        // are the page's own. Zoomed in, all of them are.
+        function updateTouch() {
+            const page = document.documentElement;
+            const scrolls = page.scrollHeight - page.clientHeight > 1;
+            root.dataset.touch = isZoomed() ? "page" : scrolls ? "scroll" : "swipe";
+        }
+        new ResizeObserver(updateTouch).observe(root);
+        window.addEventListener("resize", updateTouch);
+        window.visualViewport?.addEventListener("resize", updateTouch);
+
+        // Where the page does scroll, stop it moving or refreshing under a swipe that has started.
         root.addEventListener(
             "touchmove",
             (event) => {
@@ -408,12 +429,13 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
         });
 
         window.addEventListener("hashchange", () => {
-            // Going back to the plain address shows the first card again.
-            const target = location.hash ? cards.findIndex(({ dataset }) => dataset.hash === location.hash) : 0;
+            // Going back to the plain address shows the card that was in front there.
+            const target = location.hash
+                ? cards.findIndex(({ dataset }) => dataset.hash === location.hash)
+                : (history.state?.card ?? 0);
             if (target < 0) return;
             if (location.hash) stack.scrollIntoView();
             if (target === index) return;
-            drag = null;
             change(target < index ? "down" : "up", 0, target);
         });
     }
@@ -492,6 +514,21 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
     .is-stacked [data-pos="0"] > .content { opacity: 1; }
     .is-stacked [data-pos="1"] > .content { opacity: var(--Opacity-Dim); }
     .is-stacked .stack > [data-moving] > .content { opacity: 1; transition: none; }
+
+    /* One finger swipes the cards, except along the page's own scroll. Pinching always zooms. */
+    [data-touch="swipe"] {
+        touch-action: pinch-zoom;
+    }
+
+    [data-touch="scroll"] {
+        touch-action: pan-y pinch-zoom;
+    }
+
+    /* Safari's link preview would take over a slow swipe that starts on a link. */
+    [data-touch="swipe"],
+    [data-touch="scroll"] {
+        -webkit-touch-callout: none;
+    }
 
     .deck {
         position: relative;
