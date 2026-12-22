@@ -21,7 +21,7 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
                         id: project.id,
                         company: project.data.card?.company ?? String(project.data.client ?? project.data.title),
                         role: project.data.card?.role ?? String(project.data.role ?? ""),
-                        year: project.data.card?.year ?? new Date(project.data.date as string).getUTCFullYear(),
+                        years: project.data.card?.years ?? String(new Date(project.data.date as string).getUTCFullYear()),
                     }))} />
                 </div>
             </li>

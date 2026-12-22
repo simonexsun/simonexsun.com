@@ -5,7 +5,7 @@ import DetailList from "./DetailList.astro";
 import SocialLinks from "./SocialLinks.astro";
 
 interface Props {
-    experience: { id: string; company: string; role: string; year: number }[];
+    experience: { id: string; company: string; role: string; years: string }[];
 }
 
 const { experience } = Astro.props;
@@ -41,9 +41,9 @@ const { experience } = Astro.props;
             <h3>Experience</h3>
             <DetailList
                 strong="label"
-                rows={experience.map(({ id, company, role, year }) => ({
+                rows={experience.map(({ id, company, role, years }) => ({
                     label: role,
-                    value: `${company}, ${year}`,
+                    value: `${company}, ${years}`,
                     href: `/projects/${id}`,
                 }))}
             />

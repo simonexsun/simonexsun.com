@@ -8,13 +8,12 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { title, description, cover, coverAlt, card, role, date, timeline } = project.data;
+const { title, description, cover, coverAlt, card, role, date } = project.data;
 
-const year = date ? new Date(date as string).getUTCFullYear() : undefined;
-const isOngoing = /present/i.test(String(timeline ?? ""));
+const years = card?.years ?? (date ? String(new Date(date as string).getUTCFullYear()) : "");
 const rows = [
     { label: "Role", value: String(role ?? "") },
-    { label: "Year", value: year ? (isOngoing ? `${year} – Present` : String(year)) : "" },
+    { label: "Year", value: years },
 ].filter(({ value }) => value);
 ---
 

@@ -17,7 +17,7 @@ const projects = defineCollection({
         card: z.object({
           company: z.string().optional(),
           role: z.string().optional(),
-          year: z.number().optional(),
+          years: z.string().optional(), // Such as "2024 – 2025"; only needed when it isn't the single year in date
           line: z.string().optional(),
           cover: image().optional(),
         }).optional(),
