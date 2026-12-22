@@ -7,4 +7,6 @@ import mdx from '@astrojs/mdx';
 export default defineConfig({
   integrations: [mdx()],
   site: 'https://simonexsun.com',
+  // The work page is now part of the homepage; keep old links working.
+  redirects: { '/work': '/#work' },
 });

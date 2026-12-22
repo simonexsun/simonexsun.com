@@ -7,14 +7,14 @@ const { isDivider = true } = Astro.props;
 <style>
 .with-border {
     border: none;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: var(--Border-Default);
     display: block;
     width: 100%;
 }
 .no-border {
     border: none;
     display: block;
-    margin-top: 2em;
+    margin-top: var(--Space-32);
     width: 100%;
 }
 </style>

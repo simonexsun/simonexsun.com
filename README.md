@@ -34,6 +34,16 @@ Preview the production build locally:
 npm run preview
 ```
 
+## 🎨 Design Tokens
+
+Every color, font, size, space, border, corner, shadow and transition lives in `src/styles/tokens.css`. Components use `var(--…)` only, with no raw values and no `style` attributes. Two exceptions: media query breakpoints (CSS variables don't work there; they are listed at the top of the file), and the gesture and animation timings in the `CardStack` and `DotField` scripts. If a design needs a new value, check for an existing token first, then add one there.
+
+## 🧩 Components
+
+- `CardStack` - the homepage stack: `AboutCard` first, then a `ProjectCard` per project. The header's Work and About links open `/#work` and `/#about`
+- `DetailList` - the "label ........ value" rows on both kinds of card
+- `HeroSection`, `StoryBlock`, `HorizontalBreak`, `Embed` - building blocks for project pages
+
 ## 📁 Project Management
 
 Projects are stored in `src/data/projects/`. Each project is a directory containing:
@@ -95,7 +105,6 @@ src/data/projects/my-new-project/
 
 The project will automatically appear on:
 - The homepage (`/`) card stack, newest first
-- The work page (`/work`)
 - Its own page at `/projects/my-new-project`
 
 ### Removing a Project
@@ -113,7 +122,6 @@ rm -rf src/data/projects/dashboard-wam
 
 The project will automatically be removed from:
 - The homepage card stack
-- The work page project listing
 - The project routes (its individual page will no longer be generated)
 
 **Important:** After removing a project, clean the build cache to avoid errors:

@@ -18,30 +18,24 @@ const currentYear = new Date().getFullYear();
 
 <style>
     footer {
-        align-self: stretch;
-        padding: 32px 0;
+        padding: var(--Space-32) 0;
         overflow: hidden;
-        justify-content: center;
-        background-color: #f8f9fa;
+        background: var(--Color-Background);
     }
 
     footer.home {
-        padding: 16px 0;
+        padding: var(--Space-16) 0;
         background: none;
     }
 
     @media (max-height: 760px) {
         footer.home {
-            padding: 4px 0;
+            padding: var(--Space-4) 0;
         }
     }
 
     p {
-        font-size: 16px;
-        word-wrap: break-word;
-        justify-content: flex-start;
+        font-size: var(--Font-Size-S);
         text-align: center;
-        align-items: center;
-        font-family: "League Spartan Variable", sans-serif;
     }
 </style>

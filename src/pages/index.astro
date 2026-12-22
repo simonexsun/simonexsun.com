@@ -11,42 +11,26 @@ const projects = (await getCollection("projects", ({ data }) => !data.hidden)).s
 
 <Layout home>
     <DotField />
-    <h1>Simone X Sun, design engineer</h1>
+    <!-- The cards carry the visible name; the h1 keeps a page heading when About isn't in front. -->
+    <h1 class="visually-hidden">Simone X Sun, design engineer</h1>
     <CardStack projects={projects} />
-    <a class="all-work" href="/work">See all work</a>
+    <a class="more" href="/about">More about me</a>
 </Layout>
 
 <style>
-    /* The cards carry the visible name; this keeps a page heading when About isn't in front. */
-    h1 {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        margin: -1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
-
-    .all-work {
+    .more {
         align-self: center;
-        margin-top: 20px;
-        padding: 12px 18px;
-        border-radius: 999px;
-        background: #ededef;
-        color: var(--Text-Neutral-Secondary);
-        font-size: 1.0625rem;
-        line-height: 1;
+        margin-top: var(--Space-16);
+        padding: var(--Space-12) var(--Space-16);
+        border-radius: var(--Border-Radius-Full);
+        background: var(--Color-Background-Page);
+        font-size: var(--Font-Size-S);
+        line-height: var(--Line-Height-None);
     }
 
     @media (max-height: 760px) {
-        .all-work {
-            margin-top: 12px;
+        .more {
+            margin-top: var(--Space-8);
         }
-    }
-
-    /* Slightly deeper than --Text-Hover so it stays readable on grey. */
-    .all-work:hover {
-        color: #bf2e1c;
     }
 </style>

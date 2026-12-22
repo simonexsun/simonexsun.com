@@ -1,0 +1,93 @@
+---
+// "Label ........ value" rows. A row with an href links as a whole.
+interface Props {
+    rows: { label: string; value: string; href?: string }[];
+}
+
+const { rows } = Astro.props;
+---
+
+<dl>
+    {rows.map(({ label, value, href }) => (
+        <div>
+            <dt>{href ? <a href={href} draggable="false">{label}</a> : label}</dt>
+            <dd>{value}</dd>
+        </div>
+    ))}
+</dl>
+
+<style>
+    dl {
+        display: grid;
+        gap: var(--Space-12);
+        margin: 0;
+    }
+
+    div {
+        display: flex;
+        align-items: baseline;
+        gap: var(--Space-8);
+        color: var(--Text-Neutral-Primary);
+        font-size: var(--Font-Size-M);
+        line-height: var(--Line-Height-Normal);
+    }
+
+    dt {
+        flex: 1;
+        display: flex;
+        align-items: baseline;
+        gap: var(--Space-8);
+        color: var(--Text-Neutral-Secondary);
+        font-weight: var(--Font-Weight-Regular);
+        white-space: nowrap;
+    }
+
+    dt::after {
+        content: "";
+        flex: 1;
+        height: var(--Size-Leader);
+        background: var(--Pattern-Leader);
+    }
+
+    dd {
+        margin: 0;
+        font-weight: var(--Font-Weight-Medium);
+        text-align: right;
+        text-wrap: balance;
+    }
+
+    a {
+        color: var(--Text-Neutral-Primary);
+    }
+
+    /* The link covers its whole row. Other rows stay unpositioned, so a link around the list can cover them. */
+    div:has(a) {
+        position: relative;
+    }
+
+    a::after {
+        content: "";
+        position: absolute;
+        inset: calc(var(--Space-4) * -1) 0;
+        border-radius: var(--Border-Radius-S);
+    }
+
+    a:focus-visible {
+        outline: none;
+    }
+
+    a:focus-visible::after {
+        outline: var(--Border-Focus);
+    }
+
+    a:hover,
+    div:has(a:hover) {
+        color: var(--Text-Hover);
+    }
+
+    @media (max-width: 600px) {
+        div {
+            font-size: var(--Font-Size-S);
+        }
+    }
+</style>

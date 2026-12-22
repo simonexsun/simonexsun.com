@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import portrait from "../assets/portrait-face.jpg";
+import DetailList from "./DetailList.astro";
 
 interface Props {
     experience: { id: string; company: string; role: string }[];
@@ -15,7 +16,7 @@ const Now = currentProject ? "a" : "div";
 
 <article class="about-card">
     <header>
-        <img class="logo" src="/favicon.png?v=3" alt="" width="56" height="56" />
+        <img class="logo" src="/favicon.png?v=3" alt="" width="48" height="48" />
         <div>
             <h2>Simone X Sun</h2>
             <p>simonexsun.com</p>
@@ -24,11 +25,13 @@ const Now = currentProject ? "a" : "div";
     </header>
 
     <div class="body">
-        <dl class="leader-rows">
-            <div><dt>Role</dt><dd>Design engineer</dd></div>
-            <div><dt>Based in</dt><dd>Brooklyn, NY</dd></div>
-            <div><dt>Background</dt><dd>AR/VR, prototyping</dd></div>
-        </dl>
+        <DetailList
+            rows={[
+                { label: "Role", value: "Design engineer" },
+                { label: "Based in", value: "Brooklyn, NY" },
+                { label: "Background", value: "AR/VR, prototyping" },
+            ]}
+        />
 
         <Now class="now" href={currentProject && `/projects/${currentProject.id}`}>
             <span class="tile" aria-hidden="true">
@@ -43,19 +46,15 @@ const Now = currentProject ? "a" : "div";
             </span>
         </Now>
 
-        <div>
+        <div class="experience">
             <h3>Experience</h3>
-            <ul>
-                {experience.map(({ id, company, role }) => (
-                    <li>
-                        <a href={`/projects/${id}`}>
-                            <span class="company">{company}</span>
-                            <span class="leader" aria-hidden="true"></span>
-                            <span class="role">{role}</span>
-                        </a>
-                    </li>
-                ))}
-            </ul>
+            <DetailList
+                rows={experience.map(({ id, company, role }) => ({
+                    label: company,
+                    value: role,
+                    href: `/projects/${id}`,
+                }))}
+            />
         </div>
     </div>
 </article>
@@ -65,44 +64,43 @@ const Now = currentProject ? "a" : "div";
         display: flex;
         flex-direction: column;
         height: 100%;
-        --row-gap: 14px;
     }
 
     header {
         display: flex;
         align-items: center;
-        gap: 16px;
-        padding: 16px 24px;
-        background: #f6f6f6;
-        border-bottom: 1px solid var(--Border-Color);
+        gap: var(--Space-12);
+        padding: var(--Space-16) var(--Space-24);
+        background: var(--Color-Background);
+        border-bottom: var(--Border-Default);
     }
 
     .logo {
         flex: none;
-        width: 56px;
+        width: var(--Size-Mark);
         height: auto;
         border-radius: 0;
     }
 
     .photo {
         flex: none;
-        width: 64px;
-        height: 64px;
+        width: var(--Size-Avatar);
+        height: var(--Size-Avatar);
         margin-left: auto;
-        border-radius: 50%;
+        border-radius: var(--Border-Radius-Full);
         object-fit: cover;
     }
 
     h2 {
         margin: 0;
-        font-size: 1.5rem;
-        line-height: 1.1;
+        font-size: var(--Font-Size-XL);
+        line-height: var(--Line-Height-Tight);
     }
 
     header p {
-        margin: 4px 0 0;
-        font-size: 1.0625rem;
-        font-weight: 400;
+        margin: var(--Space-4) 0 0;
+        font-size: var(--Font-Size-S);
+        font-weight: var(--Font-Weight-Regular);
     }
 
     .body {
@@ -110,128 +108,64 @@ const Now = currentProject ? "a" : "div";
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 16px;
-        padding: 20px 24px 24px;
+        gap: var(--Space-16);
+        padding: var(--Space-24);
     }
 
     .now {
         display: flex;
         align-items: center;
-        gap: 14px;
-        margin: 0 -12px;
-        padding: 12px;
-        border-radius: 14px;
-        background: #f1f1f2;
+        gap: var(--Space-12);
+        margin: 0 calc(var(--Space-12) * -1);
+        padding: var(--Space-12);
+        border-radius: var(--Border-Radius-M);
+        background: var(--Color-Background-Page);
         color: var(--Text-Neutral-Primary);
-        font-size: 1.125rem;
-        font-weight: 500;
-        line-height: 1.15;
-        transition: background-color 0.2s ease;
+        font-size: var(--Font-Size-M);
+        font-weight: var(--Font-Weight-Medium);
+        line-height: var(--Line-Height-Normal);
     }
 
     a.now:hover {
-        background: #e9e9eb;
-        color: var(--Text-Neutral-Primary);
+        color: var(--Text-Hover);
     }
 
     .tile {
         flex: none;
         display: grid;
         place-items: center;
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        background: var(--Text-Hover);
-        color: #fff;
+        width: var(--Size-Tile);
+        height: var(--Size-Tile);
+        border-radius: var(--Border-Radius-S);
+        background: var(--Color-Accent);
+        color: var(--Text-On-Accent);
     }
 
     .now-text {
         display: flex;
         flex-direction: column;
-        gap: 3px;
     }
 
     .now-label {
         color: var(--Text-Neutral-Secondary);
-        font-size: 0.9375rem;
-        font-weight: 400;
+        font-size: var(--Font-Size-S);
+        font-weight: var(--Font-Weight-Regular);
     }
 
-    ul {
-        margin: 8px 0 -6px;
+    .experience {
+        display: grid;
+        gap: var(--Space-12);
     }
 
     h3 {
         margin: 0;
         color: var(--Text-Neutral-Secondary);
-        font-size: 1.125rem;
-        line-height: 1.2;
+        font-size: var(--Font-Size-M);
     }
 
-    li {
-        font-size: 1.125rem;
-        font-weight: 400;
-    }
-
-    li a {
-        display: flex;
-        align-items: baseline;
-        gap: 10px;
-        padding: 5px 0;
-        color: var(--Text-Neutral-Primary);
-    }
-
-    .company {
-        flex: none;
-    }
-
-    .leader {
-        flex: 1;
-        align-self: baseline;
-        height: 2px;
-        background: var(--leader);
-    }
-
-    .role {
-        font-weight: 500;
-        text-align: right;
-        text-wrap: balance;
-    }
-
-    li a:hover {
-        color: var(--Text-Hover);
-    }
-
-    @media (max-width: 480px) {
-        header {
-            gap: 12px;
-        }
-
-        .logo {
-            width: 48px;
-        }
-
-        li {
-            font-size: 1rem;
-        }
-    }
-
-    @media (max-width: 360px) {
-        .logo {
-            width: 40px;
-        }
-
-        .photo {
-            width: 52px;
-            height: 52px;
-        }
-
+    @media (max-width: 375px) {
         h2 {
-            font-size: 1.25rem;
-        }
-
-        header p {
-            font-size: 1rem;
+            font-size: var(--Font-Size-L);
         }
     }
 </style>
