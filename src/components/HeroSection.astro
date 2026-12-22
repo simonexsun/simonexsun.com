@@ -15,7 +15,7 @@ const overviewLinkIndex = overviewLink && overview ? overview.indexOf(overviewLi
 
 // Extract all free-form fields (exclude mandatory fields: title, cover, coverAlt, description)
 // and overview (which is displayed separately)
-const mandatoryFields = ['title', 'cover', 'coverAlt', 'description', 'hidden'];
+const mandatoryFields = ['title', 'cover', 'coverAlt', 'description', 'hidden', 'card'];
 const freeFormFields = Object.entries(rest)
     .filter(([key]) => !mandatoryFields.includes(key) && key !== 'overview')
     .filter(([_, value]) => value !== undefined && value !== null && value !== '');

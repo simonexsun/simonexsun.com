@@ -68,6 +68,10 @@ Projects are stored in `src/data/projects/`. Each project is a directory contain
    overview: A longer summary of the project (appears on the project page)
    type: Full time  # or "Contract", "Freelance", etc.
    timeline: 3 months  # or "6 weeks", etc.
+   card:  # Shorter copy for the homepage card stack
+     name: Project Name
+     line: One short sentence about the project
+     cover: ./card-cover.webp  # only if the card needs a different image
    ```
 
 4. **Add your cover image** to the project directory (e.g., `cover.jpg` or `cover.png`)
@@ -89,7 +93,7 @@ src/data/projects/my-new-project/
 ```
 
 The project will automatically appear on:
-- The homepage (`/`) in the "Selected Works" section
+- The homepage (`/`) card stack, newest first
 - The work page (`/work`)
 - Its own page at `/projects/my-new-project`
 
@@ -107,7 +111,7 @@ rm -rf src/data/projects/dashboard-wam
 ```
 
 The project will automatically be removed from:
-- The homepage project listing
+- The homepage card stack
 - The work page project listing
 - The project routes (its individual page will no longer be generated)
 
@@ -146,6 +150,7 @@ Projects must include the following frontmatter fields (as defined in `src/conte
 - `overview` (string) - Longer summary shown on project page
 - `type` (string) - Project type (e.g., "Full time", "Contract")
 - `timeline` (string) - Project timeline (e.g., "3 months", "6 weeks")
+- `card` (object) - `name`, `line` and an optional `cover` for the homepage card. Falls back to `title`, `description` and `cover`
 
 ## 🧞 Commands
 

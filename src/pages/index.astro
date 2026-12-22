@@ -1,8 +1,7 @@
 ---
-import { Image } from "astro:assets";
-import portrait from "../assets/portrait.jpeg";
 import Layout from "../layouts/Layout.astro";
-import ProjectCard from "../components/ProjectCard.astro";
+import CardStack from "../components/CardStack.astro";
+import DotField from "../components/DotField.astro";
 
 import { getCollection } from "astro:content";
 const projects = (await getCollection("projects", ({ data }) => !data.hidden)).sort(
@@ -10,105 +9,38 @@ const projects = (await getCollection("projects", ({ data }) => !data.hidden)).s
 );
 ---
 
-<Layout>
-    <div class="hero-section">
-        <div class="text-block">
-            <h3 class="hero-headline">
-                Simone Sun is a <em>product designer</em> and <em>prototyper</em> based in Brooklyn, NY. 
-            </h3>
-            <h3 class="hero-description">
-                She designs digital products and prototypes them with code.
-            </h3>
-        </div>
-        <Image
-            src={portrait}
-            alt="Simone Sun"
-            width={640}
-            height={360}
-            fit="cover"
-            widths={[320, 480, 640, 800, 1200]}
-            sizes="(max-width: 740px) 80vw, min(29vw, 24rem)"
-            loading="eager"
-        />
-    </div>
-    
-    <h2>Selected Works</h2>
-    <ul>
-    {projects.map(project => (
-        <li>
-            <a href={`/projects/${project.id}`}>
-            <ProjectCard
-                title={project.data.title}
-                description={project.data.description}
-                cover={project.data.cover}
-                coverAlt={project.data.coverAlt}
-                id={project.id}
-            />
-            </a>
-        </li>
-    ))}
-    </ul>
+<Layout home>
+    <DotField />
+    <h1>Simone X Sun, design engineer</h1>
+    <CardStack projects={projects} />
+    <a class="all-work" href="/work">See all work</a>
 </Layout>
 
 <style>
-    .hero-section {
-        display: grid;
-        grid-template-columns: minmax(0, 36rem) min(36%, 24rem);
-        justify-content: space-between;
-        align-items: center;
-        column-gap: 2rem;
-        padding-top: 4rem;
-        padding-bottom: 4.5rem;
+    /* The cards carry the visible name; this keeps a page heading when About isn't in front. */
+    h1 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
     }
 
-    .hero-section img {
-        width: 100%;
+    .all-work {
+        align-self: center;
+        margin-top: 20px;
+        padding: 12px 18px;
+        border-radius: 999px;
+        background: #ededef;
+        color: var(--Text-Neutral-Secondary);
+        font-size: 1.0625rem;
+        line-height: 1;
     }
 
-    h3.hero-headline {
-        text-transform: uppercase;
+    /* Slightly deeper than --Text-Hover so it stays readable on grey. */
+    .all-work:hover {
+        color: #bf2e1c;
     }
-
-    h3.hero-description {
-		color: var(--Text-Neutral-Tertiary);
-        text-transform: uppercase;
-    }
-
-    em {
-        color: rgb(207, 54, 34);
-        font-style: normal
-    }
-    
-    ul {
-        list-style: none;
-        padding: 0;
-        display: grid;
-        column-gap: 2rem;
-        row-gap: 4rem;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    }
-
-    a {
-        text-decoration: none; 
-        color: inherit;   
-    }
-
-    @media (max-width: 740px) {
-        .hero-section {
-            grid-template-columns: 1fr;
-        }
-
-        ul {
-            grid-template-columns: 1fr;
-            row-gap: 5rem;
-        }
-    }
-
-    @media (max-width: 900px) {
-        .hero-section {
-            padding-top: 0rem;
-            padding-bottom: .5rem;
-        }
-    }
-
 </style>

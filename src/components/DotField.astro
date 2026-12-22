@@ -1,0 +1,147 @@
+---
+// Decorative dot grid, echoing the dots in the logo. The resting grid is CSS;
+// the canvas only draws the dots that light up around the pointer.
+---
+
+<div class="dot-field" aria-hidden="true"><canvas></canvas></div>
+
+<script>
+    const PITCH = 20; // Matches background-size below.
+    const REST_RADIUS = 2.5;
+    const LIT_RADIUS = 3.5;
+    const LIT_ALPHA = 0.75;
+    const FADE_MS = 125;
+    const REACH = 8; // In cells.
+
+    type Dot = { col: number; row: number; level: number; target: number };
+
+    // Eight petals around an empty center, widening outward, as offsets from the pointer's cell.
+    const petals: { dx: number; dy: number; strength: number }[] = [];
+    for (let dy = -REACH; dy <= REACH; dy++) {
+        for (let dx = -REACH; dx <= REACH; dx++) {
+            const distance = Math.hypot(dx, dy);
+            const angle = Math.atan2(dy, dx);
+            const offAxis = angle - Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
+            const along = distance * Math.cos(offAxis);
+            const across = Math.abs(distance * Math.sin(offAxis));
+            if (along < 2.5 || along > 7.3) continue;
+            const halfWidth = 0.3 + ((along - 2.5) / 4.8) * 1.2;
+            if (across > halfWidth) continue;
+            const strength = Math.min(1, 0.4 + (along - 2.5) / 3) * (across > 0.6 ? 0.75 : 1);
+            petals.push({ dx, dy, strength });
+        }
+    }
+
+    function initDots(field: HTMLElement) {
+        const canvas = field.querySelector("canvas")!;
+        const context = canvas.getContext("2d");
+        if (!context) return;
+
+        const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+        const color = getComputedStyle(field).color;
+        const dots = new Map<string, Dot>();
+        let cell: { col: number; row: number } | null = null;
+        let frame = 0;
+        let last = 0;
+
+        function resize() {
+            const scale = Math.min(devicePixelRatio, 2);
+            canvas.width = Math.round(field.clientWidth * scale);
+            canvas.height = Math.round(field.clientHeight * scale);
+            context!.setTransform(scale, 0, 0, scale, 0, 0);
+            context!.fillStyle = color;
+            draw();
+        }
+
+        function draw() {
+            context!.clearRect(0, 0, field.clientWidth, field.clientHeight);
+            for (const { col, row, level } of dots.values()) {
+                context!.globalAlpha = level * LIT_ALPHA;
+                context!.beginPath();
+                context!.arc(
+                    (col + 0.5) * PITCH,
+                    (row + 0.5) * PITCH,
+                    REST_RADIUS + (LIT_RADIUS - REST_RADIUS) * level,
+                    0,
+                    Math.PI * 2
+                );
+                context!.fill();
+            }
+        }
+
+        function tick(now: number) {
+            // The first frame's timestamp can be earlier than `last`, so never step backward.
+            const change = Math.max(0, Math.min(now - last, 50)) / FADE_MS;
+            last = now;
+            let settled = true;
+            for (const [key, dot] of dots) {
+                const gap = dot.target - dot.level;
+                dot.level += Math.sign(gap) * Math.min(Math.abs(gap), change);
+                if (dot.level !== dot.target) settled = false;
+                else if (dot.target === 0) dots.delete(key);
+            }
+            draw();
+            // Nothing runs while the dots are at rest.
+            frame = settled ? 0 : requestAnimationFrame(tick);
+        }
+
+        function light(next: { col: number; row: number } | null) {
+            if (next?.col === cell?.col && next?.row === cell?.row) return;
+            cell = next;
+            for (const dot of dots.values()) dot.target = 0;
+            if (next) {
+                for (const { dx, dy, strength } of petals) {
+                    const col = next.col + dx;
+                    const row = next.row + dy;
+                    const key = `${col},${row}`;
+                    const dot = dots.get(key);
+                    if (dot) dot.target = strength;
+                    else dots.set(key, { col, row, level: 0, target: strength });
+                }
+            }
+            if (!frame) {
+                last = performance.now();
+                frame = requestAnimationFrame(tick);
+            }
+        }
+
+        window.addEventListener(
+            "pointermove",
+            (event) => {
+                if (event.pointerType === "touch" || reducedMotion.matches) return;
+                light({ col: Math.floor(event.clientX / PITCH), row: Math.floor(event.clientY / PITCH) });
+            },
+            { passive: true }
+        );
+        document.documentElement.addEventListener("pointerleave", () => light(null));
+        reducedMotion.addEventListener("change", () => light(null));
+        new ResizeObserver(resize).observe(field);
+    }
+
+    document.querySelectorAll<HTMLElement>(".dot-field").forEach(initDots);
+</script>
+
+<style>
+    .dot-field {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        color: var(--Text-Hover);
+        background: radial-gradient(circle at center, #d6d6da 2.25px, transparent 2.75px) 0 0 / 20px 20px;
+        /* Quieter behind the cards, fuller toward the top and bottom. */
+        mask-image: linear-gradient(#000 0%, rgb(0 0 0 / 0.4) 40%, rgb(0 0 0 / 0.4) 60%, #000 100%);
+    }
+
+    canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    @media (forced-colors: active) {
+        .dot-field {
+            display: none;
+        }
+    }
+</style>

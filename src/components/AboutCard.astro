@@ -1,0 +1,177 @@
+---
+interface Props {
+    projects: { id: string; name: string }[];
+}
+
+const { projects } = Astro.props;
+
+// Links to the case study only while that project is published.
+const currentProject = projects.find(({ id }) => id === "twizl");
+const Now = currentProject ? "a" : "div";
+---
+
+<article class="about-card">
+    <header>
+        <img src="/favicon.png?v=3" alt="" width="56" height="56" />
+        <div>
+            <h2>Simone X Sun</h2>
+            <p>simonexsun.com</p>
+        </div>
+    </header>
+
+    <div class="body">
+        <dl class="leader-rows">
+            <div><dt>Role</dt><dd>Design engineer</dd></div>
+            <div><dt>Based in</dt><dd>Brooklyn, NY</dd></div>
+            <div><dt>Background</dt><dd>AR/VR, prototyping</dd></div>
+        </dl>
+
+        <Now class="now" href={currentProject && `/projects/${currentProject.id}`}>
+            <span class="tile" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="5" width="18" height="14" rx="3" />
+                    <path d="M10.5 9.5v5l4-2.5z" fill="currentColor" />
+                </svg>
+            </span>
+            <span class="now-text">
+                <span class="now-label">Now</span>
+                <span>Founding design engineer at Twizl</span>
+            </span>
+        </Now>
+
+        <div>
+            <dl class="leader-rows">
+                <div><dt>Selected work</dt><dd>{projects.length} projects</dd></div>
+            </dl>
+            <ul>
+                {projects.map(({ id, name }) => (
+                    <li><a href={`/projects/${id}`}>{name}</a></li>
+                ))}
+            </ul>
+        </div>
+    </div>
+</article>
+
+<style>
+    .about-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        --row-gap: 14px;
+    }
+
+    header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 20px 24px;
+        background: #f6f6f6;
+        border-bottom: 1px solid var(--Border-Color);
+    }
+
+    header img {
+        flex: none;
+        border-radius: 0;
+    }
+
+    h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        line-height: 1.1;
+    }
+
+    header p {
+        margin: 4px 0 0;
+        font-size: 1.0625rem;
+        font-weight: 400;
+    }
+
+    .body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px 24px 24px;
+    }
+
+    .now {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 0 -12px;
+        padding: 12px;
+        border-radius: 14px;
+        background: #f1f1f2;
+        color: var(--Text-Neutral-Primary);
+        font-size: 1.125rem;
+        font-weight: 500;
+        line-height: 1.15;
+        transition: background-color 0.2s ease;
+    }
+
+    a.now:hover {
+        background: #e9e9eb;
+        color: var(--Text-Neutral-Primary);
+    }
+
+    .tile {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--Text-Hover);
+        color: #fff;
+    }
+
+    .now-text {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .now-label {
+        color: var(--Text-Neutral-Secondary);
+        font-size: 0.9375rem;
+        font-weight: 400;
+    }
+
+    ul {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 16px;
+        margin: 8px 0 -6px;
+    }
+
+    li {
+        font-size: 1.125rem;
+        font-weight: 400;
+    }
+
+    li a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 0;
+        color: var(--Text-Neutral-Primary);
+    }
+
+    li a::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #c4c4c8;
+        transition: background-color 0.2s ease;
+    }
+
+    li a:hover {
+        color: var(--Text-Hover);
+    }
+
+    li a:hover::before {
+        background: var(--Text-Hover);
+    }
+</style>

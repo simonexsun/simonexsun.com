@@ -13,6 +13,12 @@ const projects = defineCollection({
         cover: image(),
         coverAlt: z.string(),
         hidden: z.boolean().default(false),
+        // Shorter copy for the homepage card stack; falls back to title, description and cover
+        card: z.object({
+          name: z.string(),
+          line: z.string(),
+          cover: image().optional(),
+        }).optional(),
       }).passthrough(), // Allow any additional free-form fields (team, tools, timeline, type, client, overview, role, date, etc.)
   });
 

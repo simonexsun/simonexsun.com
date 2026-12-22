@@ -1,8 +1,13 @@
 ---
+interface Props {
+    home?: boolean;
+}
+
+const { home = false } = Astro.props;
 const currentYear = new Date().getFullYear();
 ---
 
-<footer>
+<footer class:list={{ home }}>
     <p><span data-footer-year>{currentYear}</span> Simone X Sun</p>
 </footer>
 
@@ -18,6 +23,11 @@ const currentYear = new Date().getFullYear();
         overflow: hidden;
         justify-content: center;
         background-color: #f8f9fa;
+    }
+
+    footer.home {
+        padding: 16px 0;
+        background: none;
     }
 
     p {

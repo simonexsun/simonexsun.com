@@ -1,0 +1,118 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+    project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+const { title, description, cover, coverAlt, card, role, date, timeline } = project.data;
+
+const year = date ? new Date(date as string).getUTCFullYear() : undefined;
+const isOngoing = /present/i.test(String(timeline ?? ""));
+const rows = [
+    ["Role", role],
+    ["Year", year && (isOngoing ? `${year} – Present` : year)],
+].filter(([, value]) => value);
+---
+
+<article class="project">
+    <Image
+        src={card?.cover ?? cover}
+        alt={coverAlt}
+        width={960}
+        height={540}
+        fit="cover"
+        widths={[480, 720, 960, 1200]}
+        sizes="(max-width: 512px) calc(100vw - 48px), 464px"
+        loading="eager"
+        draggable="false"
+    />
+    <div class="body">
+        <h2><a href={`/projects/${project.id}`} draggable="false">{card?.name ?? title}</a></h2>
+        <p>{card?.line ?? description}</p>
+        <dl class="leader-rows">
+            {rows.map(([label, value]) => (
+                <div><dt>{label}</dt><dd>{value}</dd></div>
+            ))}
+        </dl>
+    </div>
+</article>
+
+<style>
+    .project {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 8px;
+        box-sizing: border-box;
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border-radius: 16px;
+        background: #f1f1f2;
+    }
+
+    .body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 16px 16px 12px;
+    }
+
+    h2 {
+        margin: 0;
+        font-size: 1.75rem;
+        line-height: 1.1;
+    }
+
+    h2 a {
+        color: inherit;
+    }
+
+    h2 a:hover {
+        color: var(--Text-Hover);
+    }
+
+    /* The title link covers the whole card. */
+    h2 a::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 23px;
+    }
+
+    h2 a:focus-visible {
+        outline: none;
+    }
+
+    h2 a:focus-visible::after {
+        outline: 2px solid var(--Text-Hover);
+        outline-offset: -4px;
+    }
+
+    p {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+        margin: 6px 0 16px;
+        font-size: 1.125rem;
+        font-weight: 400;
+        line-height: 1.2;
+        white-space: normal;
+    }
+
+    dl {
+        margin-top: auto;
+        padding-top: 14px;
+        border-top: 1px solid var(--Border-Color);
+    }
+</style>

@@ -2,6 +2,13 @@
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import "@fontsource-variable/league-spartan";
+
+interface Props {
+  /** Homepage look: grey page, transparent footer, compact header on small phones. */
+  home?: boolean;
+}
+
+const { home = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -15,12 +22,12 @@ import "@fontsource-variable/league-spartan";
     <meta name="generator" content={Astro.generator} />
     <title>Simone X Sun</title>
   </head>
-  <body>
-    <Header />
+  <body class:list={{ home }}>
+    <Header home={home} />
     <main>
       <slot />
     </main>
-    <Footer />
+    <Footer home={home} />
   </body>
 </html>
 
@@ -126,5 +133,22 @@ import "@fontsource-variable/league-spartan";
   main {
     padding: 0 10vw 10vh 10vw;
     align-items: center;
+  }
+
+  body.home {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #ededef;
+  }
+
+  .home main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    padding: 0 16px 24px;
   }
 </style>
