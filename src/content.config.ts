@@ -13,10 +13,11 @@ const projects = defineCollection({
         cover: image(),
         coverAlt: z.string(),
         hidden: z.boolean().default(false),
-        // Shorter copy for the homepage card stack; falls back to title, description and cover
+        // Homepage overrides; fall back to client (or title), role, description and cover
         card: z.object({
-          name: z.string(),
-          line: z.string(),
+          company: z.string().optional(),
+          role: z.string().optional(),
+          line: z.string().optional(),
           cover: image().optional(),
         }).optional(),
       }).passthrough(), // Allow any additional free-form fields (team, tools, timeline, type, client, overview, role, date, etc.)

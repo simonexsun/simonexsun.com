@@ -150,6 +150,7 @@ const { home = false } = Astro.props;
     justify-content: center;
     align-items: stretch;
     padding: 0 16px 24px;
+    overflow-x: clip; /* Cards sliding off to the right must not widen the page on phones. */
   }
 
   @media (max-height: 760px) {

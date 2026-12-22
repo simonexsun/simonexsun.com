@@ -1,22 +1,26 @@
 ---
+import { Image } from "astro:assets";
+import portrait from "../assets/portrait-face.jpg";
+
 interface Props {
-    projects: { id: string; name: string }[];
+    experience: { id: string; company: string; role: string }[];
 }
 
-const { projects } = Astro.props;
+const { experience } = Astro.props;
 
 // Links to the case study only while that project is published.
-const currentProject = projects.find(({ id }) => id === "twizl");
+const currentProject = experience.find(({ id }) => id === "twizl");
 const Now = currentProject ? "a" : "div";
 ---
 
 <article class="about-card">
     <header>
-        <img src="/favicon.png?v=3" alt="" width="56" height="56" />
+        <img class="logo" src="/favicon.png?v=3" alt="" width="56" height="56" />
         <div>
             <h2>Simone X Sun</h2>
             <p>simonexsun.com</p>
         </div>
+        <Image class="photo" src={portrait} alt="Simone Sun" width={64} height={64} densities={[1, 2, 3]} loading="eager" draggable="false" />
     </header>
 
     <div class="body">
@@ -40,12 +44,16 @@ const Now = currentProject ? "a" : "div";
         </Now>
 
         <div>
-            <dl class="leader-rows">
-                <div><dt>Selected work</dt><dd>{projects.length} projects</dd></div>
-            </dl>
+            <h3>Experience</h3>
             <ul>
-                {projects.map(({ id, name }) => (
-                    <li><a href={`/projects/${id}`}>{name}</a></li>
+                {experience.map(({ id, company, role }) => (
+                    <li>
+                        <a href={`/projects/${id}`}>
+                            <span class="company">{company}</span>
+                            <span class="leader" aria-hidden="true"></span>
+                            <span class="role">{role}</span>
+                        </a>
+                    </li>
                 ))}
             </ul>
         </div>
@@ -64,14 +72,25 @@ const Now = currentProject ? "a" : "div";
         display: flex;
         align-items: center;
         gap: 16px;
-        padding: 20px 24px;
+        padding: 16px 24px;
         background: #f6f6f6;
         border-bottom: 1px solid var(--Border-Color);
     }
 
-    header img {
+    .logo {
         flex: none;
+        width: 56px;
+        height: auto;
         border-radius: 0;
+    }
+
+    .photo {
+        flex: none;
+        width: 64px;
+        height: 64px;
+        margin-left: auto;
+        border-radius: 50%;
+        object-fit: cover;
     }
 
     h2 {
@@ -139,10 +158,14 @@ const Now = currentProject ? "a" : "div";
     }
 
     ul {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0 16px;
         margin: 8px 0 -6px;
+    }
+
+    h3 {
+        margin: 0;
+        color: var(--Text-Neutral-Secondary);
+        font-size: 1.125rem;
+        line-height: 1.2;
     }
 
     li {
@@ -152,26 +175,63 @@ const Now = currentProject ? "a" : "div";
 
     li a {
         display: flex;
-        align-items: center;
+        align-items: baseline;
         gap: 10px;
-        padding: 6px 0;
+        padding: 5px 0;
         color: var(--Text-Neutral-Primary);
     }
 
-    li a::before {
-        content: "";
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: #c4c4c8;
-        transition: background-color 0.2s ease;
+    .company {
+        flex: none;
+    }
+
+    .leader {
+        flex: 1;
+        align-self: baseline;
+        height: 2px;
+        background: var(--leader);
+    }
+
+    .role {
+        font-weight: 500;
+        text-align: right;
+        text-wrap: balance;
     }
 
     li a:hover {
         color: var(--Text-Hover);
     }
 
-    li a:hover::before {
-        background: var(--Text-Hover);
+    @media (max-width: 480px) {
+        header {
+            gap: 12px;
+        }
+
+        .logo {
+            width: 48px;
+        }
+
+        li {
+            font-size: 1rem;
+        }
+    }
+
+    @media (max-width: 360px) {
+        .logo {
+            width: 40px;
+        }
+
+        .photo {
+            width: 52px;
+            height: 52px;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+        }
+
+        header p {
+            font-size: 1rem;
+        }
     }
 </style>

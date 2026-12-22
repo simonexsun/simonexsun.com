@@ -69,7 +69,8 @@ Projects are stored in `src/data/projects/`. Each project is a directory contain
    type: Full time  # or "Contract", "Freelance", etc.
    timeline: 3 months  # or "6 weeks", etc.
    card:  # Shorter copy for the homepage card stack
-     name: Project Name
+     company: Company Name  # Experience list on the About card
+     role: Short Role Title
      line: One short sentence about the project
      cover: ./card-cover.webp  # only if the card needs a different image
    ```
@@ -150,7 +151,7 @@ Projects must include the following frontmatter fields (as defined in `src/conte
 - `overview` (string) - Longer summary shown on project page
 - `type` (string) - Project type (e.g., "Full time", "Contract")
 - `timeline` (string) - Project timeline (e.g., "3 months", "6 weeks")
-- `card` (object) - `name`, `line` and an optional `cover` for the homepage card. Falls back to `title`, `description` and `cover`
+- `card` (object) - Optional homepage text: `company` and `role` for the Experience list, `line` and `cover` for the project card. Falls back to `client` (or `title`), `role`, `description` and `cover`
 
 ## 🧞 Commands
 
