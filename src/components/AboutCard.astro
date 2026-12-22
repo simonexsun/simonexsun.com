@@ -35,6 +35,8 @@ const { experience } = Astro.props;
             <SocialLinks only={["LinkedIn", "GitHub"]} />
         </DetailList>
 
+        <hr />
+
         <div class="experience">
             <h3>Experience</h3>
             <DetailList
@@ -133,8 +135,15 @@ const { experience } = Astro.props;
         display: contents;
     }
 
+    hr {
+        width: 100%;
+        margin: 0;
+        border: 0;
+        border-top: var(--Border-Default);
+    }
+
     h3 {
-        margin: var(--Space-Card-Group) 0 0;
+        margin: 0;
         color: var(--Text-Neutral-Secondary);
         font-size: var(--Font-Size-Card);
         font-weight: var(--Font-Weight-Card);
