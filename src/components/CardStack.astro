@@ -69,11 +69,11 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
     {projects.length > 0 && (
         <button type="button" class="next" data-dot-slot>
             <span class="label">
-                Swipe to see work
+                <span><span class="wide">Scroll</span><span class="phone">Swipe</span> to see work</span>
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M5 5l3-3 3 3M5 11l3 3 3-3" /></svg>
             </span>
             <span class="label label-last">
-                Swipe to learn about me
+                <span><span class="wide">Scroll</span><span class="phone">Swipe</span> to learn about me</span>
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M4 10l4 4 4-4" /></svg>
             </span>
         </button>
@@ -283,7 +283,7 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
             drag = null;
         }
 
-        // A finger can swipe anywhere on the page. A mouse drags the cards or the button, which says to swipe too.
+        // A finger can swipe anywhere on the page. A mouse drags the cards or the button, which says to swipe or scroll.
         window.addEventListener("pointerdown", (event) => {
             if (!event.isPrimary) return endDrag(); // A second finger means a pinch.
             moved = dragged = false;
@@ -731,7 +731,13 @@ const labels = ["About Simone", ...projects.map((project) => project.data.title)
     }
 
     /* Phones: ↕ becomes ↔, and ↓ becomes →. */
+    @media (min-width: 601px) {
+        .phone { display: none; }
+    }
+
     @media (max-width: 600px) {
+        .wide { display: none; }
+
         .label svg {
             rotate: -90deg;
         }
