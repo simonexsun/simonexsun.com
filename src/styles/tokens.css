@@ -82,9 +82,9 @@
   --Border-Color: #e0e0e0;
   --Border-Default: var(--Border-Width) solid var(--Border-Color);
   --Border-Focus: 2px solid var(--Color-Accent);
-  --Border-Radius-S: 12px;
-  --Border-Radius-M: 16px;
-  --Border-Radius-L: 24px;
+  --Border-Radius-S: 4px;
+  --Border-Radius-M: 4px;
+  --Border-Radius-L: 4px;
   --Border-Radius-Full: 999px;
 
   /* Effects */
@@ -159,6 +159,9 @@
   :root {
     --Size-Logo: 160px;
     --Font-Size-Card: var(--Font-Size-S);
+    --Border-Radius-S: 12px;
+    --Border-Radius-M: 16px;
+    --Border-Radius-L: 24px;
   }
 }
 
