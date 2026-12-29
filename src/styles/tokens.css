@@ -30,6 +30,8 @@
   /* Type */
   --Font-Family-Body: Avenir, "Avenir Next", system-ui, sans-serif;
   --Font-Family-Heading: "League Spartan Variable", sans-serif;
+  --Font-Size-2XS: .75rem;
+  --Font-Size-XS: .875rem;
   --Font-Size-S: 1rem;
   --Font-Size-M: 1.125rem;
   --Font-Size-L: 1.25rem;
@@ -69,6 +71,7 @@
   --Space-Page-Y: 10vh;
 
   /* Size */
+  --Size-Icon: 20px;
   --Size-Button: 48px;
   --Size-Avatar: 64px;
   --Size-Logo: 180px;

@@ -40,7 +40,8 @@ Every color, font, size, space, border, corner, shadow and transition lives in `
 
 ## 🧩 Components
 
-- `CardStack` - the homepage stack: `AboutCard` first, then a `ProjectCard` per project. The header, on every other page, links to `/#work` and `/#about`
+- `CardStack` shows `AboutCard` first, then a `ProjectCard` per project. The homepage logo opens `/logo`. The portrait and short bio both open `/about`.
+- `src/pages/logo.astro` hosts Rubberband. Its wordmark returns home. The original SVGs live in `src/assets/rubberband/`. The generator in `src/lib/rubberband/` uses spring motion while dragging and exact arcs for the finished shape and clipboard. Run `node --test scripts/logo-*.test.mjs` to check both.
 - `DetailList` - the "label ........ value" rows on both kinds of card
 - `SocialLinks` - the profile icons on the About card and the About page. Edit the links there
 - `HeroSection`, `StoryBlock`, `HorizontalBreak`, `Embed` - building blocks for project pages
