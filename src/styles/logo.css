@@ -136,7 +136,10 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
 .pin[data-color=r] { --color: var(--red) }
 .pin[data-color="."] { --color: transparent; pointer-events: none; touch-action: auto }
 .pin:not([data-color="."]):not(.lifted), #lift { box-shadow: var(--Shadow-Pin) }
-.pin:not([data-color="."]):not(.lifted)::before, #lift::before { box-shadow: var(--Shadow-Pin-Center) }
+.pin:not([data-color="."]):not(.lifted)::before, #lift::before {
+  background-image: var(--Gradient-Pin-Center);
+  box-shadow: var(--Shadow-Pin-Center);
+}
 /* The same recessed surface appears under a lifted pin and behind the preview. */
 .pin[data-color="."], .pin.lifted, #guide-layer > span {
   border-radius: var(--Border-Radius-Full);
@@ -170,11 +173,11 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   background: #b8b8b6;
 }
 .stretching #lift::before {
-  content: ""; width: 35%; aspect-ratio: 1; border-radius: 50%; background: var(--ink);
+  content: ""; width: 35%; aspect-ratio: 1; border-radius: 50%; background-color: var(--ink);
   transform: scale(calc(1 / var(--scale, 1)));
 }
 .stretching #lift[data-color=r] { background: #debab7 }
-.stretching #lift[data-color=r]::before { background: var(--red) }
+.stretching #lift[data-color=r]::before { background-color: var(--red) }
 .stretching .pin.lifted::before { visibility: hidden }
 .stretching .pin { transform: scale(var(--scale, 1)) }
 .stretching #cells .pin::before { transition: none; transform: scale(calc(1 / var(--scale, 1))) }
