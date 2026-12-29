@@ -28,23 +28,30 @@
   --Text-Hover: var(--Color-Accent);
 
   /* Type */
-  --Font-Family: "League Spartan Variable", sans-serif;
+  --Font-Family-Body: Avenir, "Avenir Next", system-ui, sans-serif;
+  --Font-Family-Heading: "League Spartan Variable", sans-serif;
   --Font-Size-S: 1rem;
   --Font-Size-M: 1.125rem;
   --Font-Size-L: 1.25rem;
   --Font-Size-XL: 1.5rem;
   --Font-Size-2XL: 1.75rem;
   --Font-Size-3XL: 2.5rem;
-  --Font-Size-Card: var(--Font-Size-M); /* All text on a card except its title and captions. */
+  --Font-Size-Body: var(--Font-Size-L);
+  --Font-Size-Meta: var(--Font-Size-M);
+  --Font-Size-Card: var(--Font-Size-M); /* Bio, project summaries and the Experience heading. */
+  --Font-Size-Card-Title: var(--Font-Size-L);
   --Font-Weight-Light: 300;
   --Font-Weight-Regular: 400;
   --Font-Weight-Medium: 500;
   --Font-Weight-SemiBold: 600;
   --Font-Weight-ExtraBold: 800;
   --Font-Weight-Card: var(--Font-Weight-Light); /* Labels and copy on a card. Values are medium. */
-  --Line-Height-None: 1;
   --Line-Height-Tight: 1.1;
-  --Line-Height-Normal: 1.2;
+  --Line-Height-Heading: 1.2;
+  --Line-Height-Subheading: 1.25;
+  --Line-Height-Compact: 1.3;
+  --Line-Height-Normal: 1.4;
+  --Line-Height-Reading: 1.5;
 
   /* Space: padding, margins and gaps. */
   --Space-4: 4px;
@@ -140,6 +147,7 @@
 @media (min-width: 900px) {
   :root {
     --Size-Card: 640px;
+    --Font-Size-Card-Title: var(--Font-Size-XL);
     --Space-Card-Row: var(--Space-16);
     --Space-Card-Group: var(--Space-24);
   }
@@ -158,6 +166,11 @@
 @media (max-width: 600px) {
   :root {
     --Size-Logo: 160px;
+    --Font-Size-XL: 1.375rem;
+    --Font-Size-2XL: 1.5rem;
+    --Font-Size-3XL: 2rem;
+    --Font-Size-Body: var(--Font-Size-M);
+    --Font-Size-Meta: var(--Font-Size-S);
     --Font-Size-Card: var(--Font-Size-S);
     --Border-Radius-S: 12px;
     --Border-Radius-M: 16px;
