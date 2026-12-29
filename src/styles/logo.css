@@ -2,7 +2,6 @@
 body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
 
 .logo-generator {
-  container: generator / inline-size;
   --paper: var(--Color-Background-Card);
   --ink: var(--Text-Neutral-Primary);
   --muted: var(--Text-Neutral-Secondary);
@@ -194,7 +193,8 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   .primary:hover { background: var(--muted) }
   .pin:hover::before { transform: scale(1.22) }
 }
-@media (hover: none) and (pointer: coarse) {
+/* Keep the keyboard hint on desktop. Tablets can also have a mouse or trackpad. */
+@media (max-width: 1024px), (any-pointer: coarse) {
   .logo-generator kbd { display: none }
 }
 
@@ -214,11 +214,8 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   .board-title button { font-size: var(--tiny) }
   .outline, .primary { padding: 0 var(--Space-8) }
 }
-@container (max-width: 17rem) {
-  .primary .icon { display: none }
-}
-/* Stack once two panels and the portfolio's column gap no longer fit. */
-@container generator (width < 38rem) {
+/* With the site's 10vw margins, 47.5rem leaves 38rem for the two panels. */
+@media (width < 47.5rem) {
   .workspace {
     --board-gap: var(--Space-32);
     grid-template-columns: minmax(0, 1fr);
@@ -226,13 +223,41 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
     padding-top: var(--Space-32);
   }
   .board-title { margin-bottom: var(--Space-12) }
-  .board { max-height: max(15rem, 50svh - 11rem) }
-  .shape-panel { grid-row: 4; margin-top: var(--Space-12) }
+  .board { max-height: max(14rem, 50svh - 12rem) }
+  .shape-panel { grid-row: 3; margin-top: var(--Space-12) }
   .arrow { inset: auto 0 100%; transform: rotate(90deg) scale(.8) }
   .guidance { grid-row: 2 }
-  .controls { grid-row: 3 }
-  .primary { height: var(--Space-40) }
   .logo-generator dialog { padding: var(--Space-24) }
+}
+/* Keep the actions reachable in the stacked layout and on landscape phones. */
+@media (width < 47.5rem), (any-pointer: coarse) and (max-height: 600px) {
+  .workspace {
+    --bar-bottom: calc(var(--Space-16) + env(safe-area-inset-bottom, 0px));
+    --bar-height: calc(var(--Space-40) + 2 * var(--Space-8));
+    /* Layout already supplies page padding. Leave the last board clear of the bar. */
+    padding-bottom: max(0px, var(--bar-bottom) + var(--bar-height) + var(--Space-16) - var(--Space-Page-Y));
+  }
+  .controls {
+    position: fixed;
+    z-index: 2;
+    inset: auto var(--Space-16) var(--bar-bottom);
+    margin-inline: auto;
+    max-width: clamp(18rem, 100vw - 2 * var(--Space-Page-X), var(--Size-Card));
+    padding: var(--Space-8);
+    border-radius: var(--Border-Radius-Full);
+    background: var(--paper);
+    box-shadow: var(--Shadow-Card);
+  }
+  .history { margin-left: 0 }
+  .history .round { width: var(--Space-40) }
+  .primary { height: var(--Space-40) }
+}
+@media (any-pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  /* A sticky header and the floating controls would cover the board on short screens. */
+  body:has(.logo-generator) > nav { position: static }
+  @media (min-width: 47.5rem) {
+    .board { max-height: max(14rem, 100svh - 14rem) }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .logo-generator *, .logo-generator *::before, .logo-generator *::after { transition: none !important }
