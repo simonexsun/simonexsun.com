@@ -253,10 +253,6 @@ $('shuffle-button').onclick = randomize;
 undo.onclick = () => moveHistory(-1);
 redo.onclick = () => moveHistory(1);
 reset.onclick = () => { cancelDrag(); commit(Band.ORIGINAL, 'Original pattern restored.'); };
-$('grid').onclick = () => {
-  const hidden = $('result').classList.toggle('no-grid');
-  $('grid').setAttribute('aria-checked', !hidden);
-};
 $('help').onclick = () => help.showModal();
 $('close-help').onclick = () => help.close();
 help.addEventListener('click', e => {

@@ -45,10 +45,9 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   flex: none;
 }
 .mirror { transform: scaleX(-1) }
-.board-tools, .plain, .pill, .board-title, .controls, .history, .guidance,
+.pill, .board-title, .controls, .history, .guidance,
 .dialog-heading { display: flex; align-items: center }
-.pill, .plain, .round { transition: background-color var(--Duration-Fast), color var(--Duration-Fast), border-color var(--Duration-Fast), transform var(--Duration-Fast) }
-.plain { gap: var(--Space-8); font-size: var(--small); min-height: var(--Space-40); font-weight: var(--Font-Weight-Medium) }
+.pill, .round { transition: background-color var(--Duration-Fast), color var(--Duration-Fast), border-color var(--Duration-Fast), transform var(--Duration-Fast) }
 .pill { border-radius: var(--Border-Radius-Full); font-size: var(--Font-Size-S); height: var(--Size-Button); justify-content: center; gap: var(--Space-8); font-weight: var(--Font-Weight-Medium) }
 .outline { height: var(--Space-40); font-size: var(--small); border: var(--Border-Width) solid var(--Text-Neutral-Tertiary); padding: 0 var(--Space-16); gap: var(--Space-8) }
 #copy span { min-width: 4.9em }
@@ -89,24 +88,12 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   pointer-events: none;
 }
 .board-title {
-  justify-content: space-between;
-  gap: var(--Space-8);
+  gap: var(--Space-24);
   margin-bottom: var(--Space-24);
   min-height: var(--Space-40);
 }
-.board-tools { gap: var(--Space-24) }
+.matrix-panel .board-title { gap: 0 }
 .board-title h2, .board-title button { white-space: nowrap }
-.toggle { gap: var(--Space-8); font-weight: var(--Font-Weight-Regular) }
-.track {
-  width: 34px; height: 20px; border-radius: 15px; background: var(--Color-Dot-Shadow);
-  display: flex; align-items: center; padding: 3px; transition: background-color var(--Duration-Fast);
-}
-.track::after {
-  content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--paper);
-  transition: transform var(--Duration-Fast);
-}
-.toggle[aria-checked="true"] .track { background: var(--ink) }
-.toggle[aria-checked="true"] .track::after { transform: translateX(14px) }
 .board {
   width: 100%;
   aspect-ratio: 1;
@@ -124,9 +111,7 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
 .layer { pointer-events: none; border-radius: 0 }
 .band-line { z-index: 1 }
 .logo-generator[data-original="true"] .generated, .logo-generator[data-original="false"] .source { display: none }
-#guide-layer { opacity: .36; transition: opacity var(--Duration-Fast) }
-#result.no-grid { background-color: var(--paper); box-shadow: inset 0 0 0 1px var(--Border-Color) }
-.no-grid #guide-layer { opacity: 0 }
+#guide-layer { opacity: .36 }
 /* Each peg is 158 units wide with a gap of 56 in the 800-unit drawing. */
 #cells {
   display: grid;
@@ -216,16 +201,14 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
 
 /* Fit controls to the width of each panel, including in a two-column tablet layout. */
 @container (max-width: 29rem) {
-  .board-tools { gap: var(--Space-16) }
+  .board-title { gap: var(--Space-16) }
 }
 @container (max-width: 23rem) {
-  .board-tools { gap: var(--Space-12) }
-  .toggle { gap: var(--Space-4) }
+  .board-title { gap: var(--Space-12) }
   .outline, .primary { padding: 0 var(--Space-12) }
   .logo-generator kbd { margin-left: 0; padding-inline: var(--Space-4) }
   .guidance p { font-size: var(--small) }
   .board-title h2 { font-size: var(--Font-Size-L) }
-  #copy .icon { display: none }
 }
 @container (max-width: 21rem) {
   .primary { font-size: var(--small) }
@@ -233,7 +216,7 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   .history .round { width: var(--Space-32) }
 }
 @container (max-width: 20rem) {
-  .board-tools { gap: var(--Space-8) }
+  .board-title { gap: var(--Space-8) }
 }
 @container (max-width: 19rem) {
   .board-title button { font-size: var(--tiny) }

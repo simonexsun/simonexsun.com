@@ -41,12 +41,10 @@ import shape from "../assets/rubberband/shape.svg?url";
     <div class="workspace">
       <section class="matrix-panel" aria-labelledby="matrix-heading">
         <div class="board-title">
-          <div class="board-tools">
-            <h2 id="matrix-heading">Pin and Thread</h2>
-            <button id="help" aria-label="How it works" class="plain" aria-haspopup="dialog" title="How it works">
-              <svg class="icon" aria-hidden="true"><use href="#info"/></svg><span>How it works</span>
-            </button>
-          </div>
+          <h2 id="matrix-heading">Pin and Thread</h2>
+          <button id="help" aria-label="How it works" class="round" aria-haspopup="dialog" title="How it works">
+            <svg class="icon" aria-hidden="true"><use href="#info"/></svg>
+          </button>
         </div>
         <div class="board" id="editor">
           <div class="art" id="matrix">
@@ -66,14 +64,9 @@ import shape from "../assets/rubberband/shape.svg?url";
           <path d="M5 12H27M21 6L27 12L21 18" stroke="currentColor" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
         </svg>
         <div class="board-title">
-          <div class="board-tools">
-            <h2 id="shape-heading">Shape</h2>
-            <button id="copy" class="pill outline" aria-label="Copy SVG">
-              <svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg><span>Copy SVG</span>
-            </button>
-          </div>
-          <button class="plain toggle" id="grid" role="switch" aria-checked="true" aria-controls="guide-layer">
-            Show grid<span class="track"></span>
+          <h2 id="shape-heading">Shape</h2>
+          <button id="copy" class="pill outline" aria-label="Copy SVG">
+            <svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg><span>Copy SVG</span>
           </button>
         </div>
         <div class="board" id="result">
