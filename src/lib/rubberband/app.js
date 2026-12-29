@@ -95,7 +95,10 @@ function finishMotion() {
   frame = 0;
   generator.classList.remove('stretching');
   lift.style.removeProperty('--scale');
-  dots.forEach(({ circle }) => circle.setAttribute('r', 79));
+  dots.forEach(({ circle, pin }) => {
+    circle.setAttribute('r', 79);
+    pin.style.removeProperty('--scale');
+  });
   paintPins(currentLayout);
   drawBand(currentPath);
 }
@@ -109,9 +112,12 @@ function animate(now) {
   lift.style.left = motion.grip.x / 8 + '%';
   lift.style.top = motion.grip.y / 8 + '%';
   lift.style.setProperty('--scale', motion.grip.radius / 79);
-  dots.forEach(({ circle }, i) => {
+  dots.forEach(({ circle, pin }, i) => {
     const radius = motion.radii[i].toFixed(1);
-    if (circle.getAttribute('r') !== radius) circle.setAttribute('r', radius);
+    if (circle.getAttribute('r') === radius) return;
+    circle.setAttribute('r', radius);
+    // Keep the raised rim on the SVG circle as the thread compresses it.
+    pin.style.setProperty('--scale', radius / 79);
   });
   if (!settled) frame = requestAnimationFrame(animate);
 }
