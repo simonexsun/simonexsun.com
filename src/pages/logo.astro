@@ -1,6 +1,5 @@
 ---
-import "@fontsource-variable/league-spartan";
-import "../styles/tokens.css";
+import Layout from "../layouts/Layout.astro";
 import "../styles/logo.css";
 import matrix from "../assets/rubberband/matrix.svg?url";
 import band from "../assets/rubberband/band.svg?url";
@@ -8,70 +7,46 @@ import grid from "../assets/rubberband/grid.svg?url";
 import shape from "../assets/rubberband/shape.svg?url";
 ---
 
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Rubberband — Simone X Sun</title>
-  <meta name="description" content="Play with the six red and six black dots behind Simone Sun’s logo. Drag the dots, try a random pattern, or copy your shape as an SVG." />
-  <link rel="icon" type="image/png" href="/favicon.png?v=3" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
-  <script>
-    import "../lib/rubberband/app.js";
-  </script>
-</head>
-<body data-original="true">
-  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <symbol id="info" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9.25"/><path d="M12 11.25v5"/><circle cx="12" cy="7.7" r="1.1" fill="currentColor" stroke="none"/>
-      </symbol>
-      <symbol id="copy-icon" viewBox="0 0 24 24">
-        <rect x="8" y="8" width="13" height="13" rx="2.5"/>
-        <path d="M15.5 5V4.75A1.75 1.75 0 0 0 13.75 3h-9A1.75 1.75 0 0 0 3 4.75v9a1.75 1.75 0 0 0 1.75 1.75H5"/>
-      </symbol>
-      <symbol id="check-icon" viewBox="0 0 24 24">
-        <path d="m4 12 5 5L20 6"/>
-      </symbol>
-      <symbol id="shuffle" viewBox="0 0 24 24">
-        <path d="M3 6h2.5c6 0 6.5 12 13 12H21m-3.5-3.5L21 18l-3.5 3.5M3 18h2.5c2 0 3.35-1.46 4.6-3.45M14 9.3C15.3 7.35 16.5 6 18.5 6H21m-3.5-3.5L21 6l-3.5 3.5"/>
-      </symbol>
-      <symbol id="undo" viewBox="0 0 24 24">
-        <path d="M9 5 3 10l6 5M3.75 10H15a5 5 0 1 1 0 10h-3"/>
-      </symbol>
-      <symbol id="reset" viewBox="0 0 24 24">
-        <path d="M4 4v6h6M4.35 9a8.25 8.25 0 1 1 .4 7"/>
-      </symbol>
-      <symbol id="pointer" viewBox="0 0 24 24">
-        <path d="m5 4 15 7-6 2.2L11.6 20 5 4Z"/>
-      </symbol>
-      <symbol id="close" viewBox="0 0 24 24">
-        <path d="M5 5l14 14M5 19 19 5"/>
-      </symbol>
-    </defs>
-  </svg>
-  <header class="masthead">
-    <div class="wordmark">
-      <a href="/" aria-label="Simone X Sun — Home">
-        <img src="/logo.png" width="180" height="40" alt="Simone X Sun" />
-      </a>
-      <h1>Rubberband</h1>
-    </div>
-    <nav aria-label="Help and clipboard">
-      <button id="help" aria-label="How it works" class="plain">
-        <svg class="icon" aria-hidden="true"><use href="#info"/></svg><span>How it works</span>
-      </button>
-      <button id="copy" class="pill outline" aria-label="Copy SVG">
-        <svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg><span>Copy SVG</span>
-      </button>
-    </nav>
-  </header>
-  <main>
+<Layout>
+  <div class="logo-generator" id="logo-generator" data-original="true">
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="info" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9.25"/><path d="M12 11.25v5"/><circle cx="12" cy="7.7" r="1.1" fill="currentColor" stroke="none"/>
+        </symbol>
+        <symbol id="copy-icon" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="13" height="13" rx="2.5"/>
+          <path d="M15.5 5V4.75A1.75 1.75 0 0 0 13.75 3h-9A1.75 1.75 0 0 0 3 4.75v9a1.75 1.75 0 0 0 1.75 1.75H5"/>
+        </symbol>
+        <symbol id="check-icon" viewBox="0 0 24 24">
+          <path d="m4 12 5 5L20 6"/>
+        </symbol>
+        <symbol id="shuffle" viewBox="0 0 24 24">
+          <path d="M3 6h2.5c6 0 6.5 12 13 12H21m-3.5-3.5L21 18l-3.5 3.5M3 18h2.5c2 0 3.35-1.46 4.6-3.45M14 9.3C15.3 7.35 16.5 6 18.5 6H21m-3.5-3.5L21 6l-3.5 3.5"/>
+        </symbol>
+        <symbol id="undo" viewBox="0 0 24 24">
+          <path d="M9 5 3 10l6 5M3.75 10H15a5 5 0 1 1 0 10h-3"/>
+        </symbol>
+        <symbol id="reset" viewBox="0 0 24 24">
+          <path d="M4 4v6h6M4.35 9a8.25 8.25 0 1 1 .4 7"/>
+        </symbol>
+        <symbol id="pointer" viewBox="0 0 24 24">
+          <path d="m5 4 15 7-6 2.2L11.6 20 5 4Z"/>
+        </symbol>
+        <symbol id="close" viewBox="0 0 24 24">
+          <path d="M5 5l14 14M5 19 19 5"/>
+        </symbol>
+      </defs>
+    </svg>
     <div class="workspace">
       <section class="matrix-panel" aria-labelledby="matrix-heading">
         <div class="board-title">
-          <h2 id="matrix-heading">Dot matrix</h2>
+          <div class="board-tools">
+            <h2 id="matrix-heading">Dot matrix</h2>
+            <button id="help" aria-label="How it works" class="plain" aria-haspopup="dialog" title="How it works">
+              <svg class="icon" aria-hidden="true"><use href="#info"/></svg><span>How it works</span>
+            </button>
+          </div>
           <div class="key"><span><i class="inside"></i>6 inside</span><span><i class="outside"></i>6 outside</span></div>
         </div>
         <div class="board" id="editor">
@@ -87,15 +62,17 @@ import shape from "../assets/rubberband/shape.svg?url";
           </div>
         </div>
       </section>
-      <svg class="arrow" viewBox="0 0 42 24" width="42" height="24" fill="none" aria-hidden="true">
-        <path d="M2 12H39M29 2L39 12L29 22" stroke="currentColor" stroke-width="1.6"/>
-      </svg>
       <section class="shape-panel" aria-labelledby="shape-heading">
         <div class="board-title">
           <h2 id="shape-heading">Shape</h2>
-          <button class="plain toggle" id="grid" role="switch" aria-checked="true" aria-controls="guide-layer">
-            Show grid<span class="track"></span>
-          </button>
+          <div class="board-tools">
+            <button class="plain toggle" id="grid" role="switch" aria-checked="true" aria-controls="guide-layer">
+              Show grid<span class="track"></span>
+            </button>
+            <button id="copy" class="pill outline" aria-label="Copy SVG">
+              <svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg><span>Copy SVG</span>
+            </button>
+          </div>
         </div>
         <div class="board" id="result">
           <div class="art" id="preview" role="img" aria-label="Filled shape made by wrapping the band around the selected dots">
@@ -130,43 +107,46 @@ import shape from "../assets/rubberband/shape.svg?url";
         </button>
       </div>
     </div>
-    <div id="announcement" role="status" class="sr-only"></div>
-  </main>
-  <dialog id="instructions" aria-labelledby="help-title">
-    <div class="dialog-heading">
-      <h2 id="help-title">How it works</h2>
-      <button id="close-help" class="round" aria-label="Close instructions" autofocus>
-        <svg class="icon" aria-hidden="true"><use href="#close"/></svg>
-      </button>
-    </div>
-    <p>The starting shape is the S in my logo. Imagine a rubber band around the six red dots. The six black dots stay outside and push the band inward wherever they touch. Four spaces stay empty.</p>
-    <div class="example" aria-hidden="true">
-      <svg viewBox="0 0 320 88">
-        <g fill="#fff">
-          <circle cx="56" cy="44" r="32"/><circle cx="160" cy="44" r="32"/><circle cx="264" cy="44" r="32"/>
-        </g>
-        <g>
-          <circle cx="56" cy="44" r="32" fill="#c00f0c" opacity=".2"/><circle cx="160" cy="44" r="32" opacity=".2"/>
-          <circle cx="264" cy="44" r="32" fill="#c00f0c" opacity=".2"/>
-          <circle cx="56" cy="44" r="10" class="red-fill"/><circle cx="160" cy="44" r="10"/>
-          <circle cx="264" cy="44" r="10" class="red-fill"/>
-        </g>
-        <path d="M24 44 A32 32 0 0 1 75.69 18.78 L140.31 69.22 A32 32 0 0 0 179.69 69.22 L244.31 18.78 A32 32 0 0 1 296 44" stroke="currentColor" fill="none" stroke-width="1.8"/>
-      </svg>
-    </div>
-    <p><strong>Pick two positions</strong> to swap them, including empty spaces. You can also drag a dot onto another position. Tap a selected dot again to cancel.</p>
-    <p><strong>Randomize</strong> finds a pattern where the band touches all twelve dots. When you move dots yourself, some may sit clear of the band.</p>
-    <p><strong>Copy SVG</strong> copies just the filled shape. Paste it into Figma to edit the vector.</p>
-  </dialog>
-  <dialog id="manual-copy" aria-labelledby="manual-title">
-    <div class="dialog-heading">
-      <h2 id="manual-title">Copy SVG</h2>
-      <button id="close-copy" class="round" aria-label="Close">
-        <svg class="icon" aria-hidden="true"><use href="#close"/></svg>
-      </button>
-    </div>
-    <p>Automatic copying is unavailable. Copy the selected SVG using your device’s Copy command.</p>
-    <textarea id="svg-code" aria-label="SVG code" rows="5" readonly></textarea>
-  </dialog>
-</body>
-</html>
+    <div id="announcement" role="status" class="visually-hidden"></div>
+    <dialog id="instructions" aria-labelledby="help-title">
+      <div class="dialog-heading">
+        <h2 id="help-title">How it works</h2>
+        <button id="close-help" class="round" aria-label="Close instructions" autofocus>
+          <svg class="icon" aria-hidden="true"><use href="#close"/></svg>
+        </button>
+      </div>
+      <p>The starting shape is the S in my logo. Imagine a rubber band around the six red dots. The six black dots stay outside and push the band inward wherever they touch. Four spaces stay empty.</p>
+      <div class="example" aria-hidden="true">
+        <svg viewBox="0 0 320 88">
+          <g fill="#fff">
+            <circle cx="56" cy="44" r="32"/><circle cx="160" cy="44" r="32"/><circle cx="264" cy="44" r="32"/>
+          </g>
+          <g>
+            <circle cx="56" cy="44" r="32" fill="#c00f0c" opacity=".2"/><circle cx="160" cy="44" r="32" opacity=".2"/>
+            <circle cx="264" cy="44" r="32" fill="#c00f0c" opacity=".2"/>
+            <circle cx="56" cy="44" r="10" class="red-fill"/><circle cx="160" cy="44" r="10"/>
+            <circle cx="264" cy="44" r="10" class="red-fill"/>
+          </g>
+          <path d="M24 44 A32 32 0 0 1 75.69 18.78 L140.31 69.22 A32 32 0 0 0 179.69 69.22 L244.31 18.78 A32 32 0 0 1 296 44" stroke="currentColor" fill="none" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <p><strong>Pick two positions</strong> to swap them, including empty spaces. You can also drag a dot onto another position. Tap a selected dot again to cancel.</p>
+      <p><strong>Randomize</strong> finds a pattern where the band touches all twelve dots. When you move dots yourself, some may sit clear of the band.</p>
+      <p><strong>Copy SVG</strong> copies just the filled shape. Paste it into Figma to edit the vector.</p>
+    </dialog>
+    <dialog id="manual-copy" aria-labelledby="manual-title">
+      <div class="dialog-heading">
+        <h2 id="manual-title">Copy SVG</h2>
+        <button id="close-copy" class="round" aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="#close"/></svg>
+        </button>
+      </div>
+      <p>Automatic copying is unavailable. Copy the selected SVG using your device’s Copy command.</p>
+      <textarea id="svg-code" aria-label="SVG code" rows="5" readonly></textarea>
+    </dialog>
+  </div>
+</Layout>
+
+<script>
+  import "../lib/rubberband/app.js";
+</script>

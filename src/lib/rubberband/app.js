@@ -3,6 +3,7 @@ import * as ElasticBand from './elastic.js';
 import originalSVG from '../../assets/rubberband/shape.svg?raw';
 
 const $ = id => document.getElementById(id);
+const generator = $('logo-generator');
 const cells = $('cells'), hint = $('hint'), help = $('instructions');
 const undo = $('undo-button'), redo = $('redo-button'), reset = $('reset-button');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -80,7 +81,7 @@ function render(message, landing = false) {
   if (!landing) finishMotion();
   setCopied(false);
   const layout = current();
-  document.body.dataset.original = layout === Band.ORIGINAL;
+  generator.dataset.original = layout === Band.ORIGINAL;
   if (!landing) {
     drawBand(pathFor(layout));
     paintPins(layout);
@@ -130,7 +131,7 @@ function finishMotion() {
   cancelAnimationFrame(frame);
   motion = null;
   frame = 0;
-  document.body.classList.remove('stretching');
+  generator.classList.remove('stretching');
   lift.style.removeProperty('--scale');
   dots.forEach(({ circle }) => circle.setAttribute('r', 79));
   paintPins(current());
@@ -185,7 +186,7 @@ function moveDrag(event) {
     lift.style.left = origin.x / 8 + '%';
     lift.style.top = origin.y / 8 + '%';
     $('silhouette').getAnimations().forEach(animation => animation.cancel());
-    document.body.classList.add('stretching');
+    generator.classList.add('stretching');
   }
 
   // Preserve the grab offset and add a small deadband on cell boundaries
