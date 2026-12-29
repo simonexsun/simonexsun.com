@@ -3,7 +3,6 @@ import Layout from "../layouts/Layout.astro";
 import "../styles/logo.css";
 import matrix from "../assets/rubberband/matrix.svg?url";
 import band from "../assets/rubberband/band.svg?url";
-import grid from "../assets/rubberband/grid.svg?url";
 import shape from "../assets/rubberband/shape.svg?url";
 ---
 
@@ -65,7 +64,9 @@ import shape from "../assets/rubberband/shape.svg?url";
         </div>
         <div class="board" id="result">
           <div class="art" id="preview" role="img" aria-label="Filled shape formed by the thread">
-            <img class="layer" id="guide-layer" src={grid} alt="" draggable="false" />
+            <div class="layer" id="guide-layer" aria-hidden="true">
+              {Array.from({ length: 16 }, () => <span />)}
+            </div>
             <div id="silhouette">
               <img class="layer source" src={shape} alt="" draggable="false" />
               <svg class="layer generated" viewBox="0 0 800 800" aria-hidden="true">

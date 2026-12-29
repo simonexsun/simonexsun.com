@@ -102,6 +102,17 @@
   --Shadow-Card: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 28px -8px rgb(0 0 0 / 0.12);
   /* The edge of a pressed-in dot, for longer shapes. Matches --Pattern-Dots. */
   --Shadow-Dot: -1.2px -0.4px 1px var(--Color-Dot-Shadow), 1.6px 0.4px 1px var(--Color-Dot-Highlight);
+  /* Each logo slot spans about 20cqi. Light comes from the upper left, as on
+     the homepage. The recessed slots and raised pins have opposite edges. */
+  --Color-Slot-Face: color-mix(in srgb, var(--Color-Dot-Face) 75%, var(--Color-Dot));
+  --Shadow-Slot:
+    inset 0.75cqi 0.25cqi 0.56cqi color-mix(in srgb, var(--Color-Dot-Shadow) 60%, var(--Color-Dot-Face)),
+    inset -1cqi -0.25cqi 0.56cqi color-mix(in srgb, var(--Color-Dot-Highlight) 60%, var(--Color-Dot-Face));
+  --Shadow-Pin:
+    inset 0.85cqi 0.3cqi 0.32cqi color-mix(in srgb, var(--Color-Dot-Highlight) 32%, transparent),
+    inset -0.85cqi -0.3cqi 0.32cqi color-mix(in srgb, var(--Text-Neutral-Primary) 16%, transparent),
+    0.5cqi 0.3cqi 0.28cqi color-mix(in srgb, var(--Text-Neutral-Primary) 12%, transparent);
+  --Shadow-Pin-Center: 0.4cqi 0.25cqi 0.16cqi color-mix(in srgb, var(--Text-Neutral-Primary) 22%, transparent);
   --Blur: 10px;
   --Opacity-Strong: 0.8;
   --Opacity-Dim: 0.7;
