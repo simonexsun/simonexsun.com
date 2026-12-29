@@ -74,6 +74,17 @@
   padding-top: var(--Space-48);
 }
 .workspace > * { container-type: inline-size }
+/* Center the arrow in the existing gap, below the title row. */
+.shape-panel { position: relative }
+.arrow {
+  position: absolute;
+  inset: calc(var(--Space-40) + var(--Space-24)) 100% 0 auto;
+  margin: auto;
+  width: var(--Space-32);
+  height: var(--Space-24);
+  color: var(--Text-Neutral-Tertiary);
+  pointer-events: none;
+}
 .board-title {
   justify-content: space-between;
   gap: var(--Space-8);
@@ -256,6 +267,7 @@
   .board-title { margin-bottom: var(--Space-12) }
   .board { max-height: max(15rem, 50svh - 11rem) }
   .shape-panel { grid-row: 4; margin-top: var(--Space-12) }
+  .arrow { inset: auto 0 100%; transform: rotate(90deg) scale(.8) }
   .guidance { grid-row: 2 }
   .controls { grid-row: 3 }
   .primary { height: var(--Space-40) }
