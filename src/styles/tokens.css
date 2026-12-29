@@ -112,14 +112,13 @@
     inset 0.85cqi 0.3cqi 0.32cqi color-mix(in srgb, var(--Color-Dot-Highlight) 32%, transparent),
     inset -0.85cqi -0.3cqi 0.32cqi color-mix(in srgb, var(--Text-Neutral-Primary) 16%, transparent),
     0.5cqi 0.3cqi 0.28cqi color-mix(in srgb, var(--Text-Neutral-Primary) 12%, transparent);
-  /* A curved highlight and a shaded lower edge over either pin color. */
+  /* Keep the face gently rounded and concentrate the light on the rim. */
   --Gradient-Pin-Center:
-    radial-gradient(ellipse 72% 58% at 28% 24%, rgb(255 255 255 / 0.23), transparent 75%),
-    radial-gradient(circle at 38% 33%, transparent 26%, rgb(0 0 0 / 0.06) 48%, rgb(0 0 0 / 0.36) 72%);
+    radial-gradient(circle at 34% 31%, rgb(255 255 255 / 0.12), transparent 39%, rgb(0 0 0 / 0.2) 74%);
   --Shadow-Pin-Center:
-    inset 0.13cqi 0.09cqi 0.17cqi rgb(255 255 255 / 0.27),
-    inset -0.18cqi -0.15cqi 0.25cqi rgb(0 0 0 / 0.27),
-    0.25cqi 0.2cqi 0.2cqi rgb(0 0 0 / 0.27);
+    inset 0.36cqi 0.16cqi 0.1cqi rgb(255 255 255 / 0.32),
+    inset -0.38cqi -0.16cqi 0.1cqi rgb(0 0 0 / 0.36),
+    0.24cqi 0.16cqi 0.12cqi rgb(0 0 0 / 0.18);
   --Blur: 10px;
   --Opacity-Strong: 0.8;
   --Opacity-Dim: 0.7;
