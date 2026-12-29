@@ -36,7 +36,10 @@
   --Font-Size-XL: 1.5rem;
   --Font-Size-2XL: 1.75rem;
   --Font-Size-3XL: 2.5rem;
-  --Font-Size-Card: var(--Font-Size-M); /* All text on a card except its title and captions. */
+  --Font-Size-Body: var(--Font-Size-L);
+  --Font-Size-Meta: var(--Font-Size-M);
+  --Font-Size-Card: var(--Font-Size-M); /* Bio, project summaries and the Experience heading. */
+  --Font-Size-Card-Title: var(--Font-Size-L);
   --Font-Weight-Light: 300;
   --Font-Weight-Regular: 400;
   --Font-Weight-Medium: 500;
@@ -144,6 +147,7 @@
 @media (min-width: 900px) {
   :root {
     --Size-Card: 640px;
+    --Font-Size-Card-Title: var(--Font-Size-XL);
     --Space-Card-Row: var(--Space-16);
     --Space-Card-Group: var(--Space-24);
   }
@@ -162,6 +166,11 @@
 @media (max-width: 600px) {
   :root {
     --Size-Logo: 160px;
+    --Font-Size-XL: 1.375rem;
+    --Font-Size-2XL: 1.5rem;
+    --Font-Size-3XL: 2rem;
+    --Font-Size-Body: var(--Font-Size-M);
+    --Font-Size-Meta: var(--Font-Size-S);
     --Font-Size-Card: var(--Font-Size-S);
     --Border-Radius-S: 12px;
     --Border-Radius-M: 16px;
