@@ -51,7 +51,7 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
 .board-title .link-button {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: var(--Space-8);
   min-width: var(--Space-40);
   min-height: var(--Space-40);
@@ -95,10 +95,10 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   pointer-events: none;
 }
 .board-title {
+  justify-content: space-between;
   margin-bottom: var(--Space-24);
   min-height: var(--Space-40);
 }
-.shape-panel .board-title { justify-content: space-between }
 .board-title h2, .board-title button { white-space: nowrap }
 .board {
   width: 100%;
