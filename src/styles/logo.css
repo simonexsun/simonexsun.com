@@ -224,7 +224,6 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   .outline, .primary { padding: 0 var(--Space-12) }
   .logo-generator kbd { margin-left: 0; padding-inline: var(--Space-4) }
   .guidance p { font-size: var(--small) }
-  .guidance .icon { display: none }
   .board-title h2 { font-size: var(--Font-Size-L) }
   #copy .icon { display: none }
 }
