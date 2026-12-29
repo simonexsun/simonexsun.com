@@ -28,7 +28,8 @@
   --Text-Hover: var(--Color-Accent);
 
   /* Type */
-  --Font-Family: "League Spartan Variable", sans-serif;
+  --Font-Family-Body: Avenir, "Avenir Next", system-ui, sans-serif;
+  --Font-Family-Heading: "League Spartan Variable", sans-serif;
   --Font-Size-S: 1rem;
   --Font-Size-M: 1.125rem;
   --Font-Size-L: 1.25rem;
@@ -42,9 +43,12 @@
   --Font-Weight-SemiBold: 600;
   --Font-Weight-ExtraBold: 800;
   --Font-Weight-Card: var(--Font-Weight-Light); /* Labels and copy on a card. Values are medium. */
-  --Line-Height-None: 1;
   --Line-Height-Tight: 1.1;
-  --Line-Height-Normal: 1.2;
+  --Line-Height-Heading: 1.2;
+  --Line-Height-Subheading: 1.25;
+  --Line-Height-Compact: 1.3;
+  --Line-Height-Normal: 1.4;
+  --Line-Height-Reading: 1.5;
 
   /* Space: padding, margins and gaps. */
   --Space-4: 4px;

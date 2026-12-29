@@ -108,6 +108,7 @@ p {
 
 .project-specs {
   display: flex;
+  flex-wrap: wrap; /* Move a field to the next row if its longest word won't fit. */
   gap: var(--Space-32);
   list-style: none;
   padding: 0;
@@ -119,9 +120,7 @@ p {
   display: flex;
   flex-direction: column;
   gap: var(--Space-8);
-  flex: 1;              /* make all items grow equally */
-  min-width: 0;         /* prevent content overflow / text spill */
-  overflow: auto;
+  flex: 1;
 }
 
 .specs-key {
@@ -130,7 +129,7 @@ p {
 
 .specs-value {
   text-align: left;
-  overflow: auto;
+  line-height: var(--Line-Height-Normal);
 }
 
 /* When screen width < 600px */

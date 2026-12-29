@@ -37,11 +37,15 @@ const { home = false } = Astro.props;
     }
   }
 
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--Font-Family-Heading);
+  }
+
   h1 {
     font-size: var(--Font-Size-3XL);
     font-weight: var(--Font-Weight-ExtraBold);
     font-style: normal;
-    line-height: var(--Line-Height-Normal);
+    line-height: var(--Line-Height-Tight);
     color: var(--Text-Neutral-Primary);
   }
 
@@ -49,7 +53,7 @@ const { home = false } = Astro.props;
     font-size: var(--Font-Size-2XL);
     font-weight: var(--Font-Weight-SemiBold);
     font-style: normal;
-    line-height: var(--Line-Height-Normal);
+    line-height: var(--Line-Height-Heading);
     color: var(--Text-Neutral-Primary);
   }
 
@@ -57,7 +61,7 @@ const { home = false } = Astro.props;
     font-size: var(--Font-Size-XL);
     font-weight: var(--Font-Weight-Regular);
     font-style: normal;
-    line-height: var(--Line-Height-Normal);
+    line-height: var(--Line-Height-Subheading);
     color: var(--Text-Neutral-Primary);
   }
 
@@ -65,7 +69,7 @@ const { home = false } = Astro.props;
     font-size: var(--Font-Size-S);
     font-weight: var(--Font-Weight-Light);
     font-style: normal;
-    line-height: var(--Line-Height-None);
+    line-height: var(--Line-Height-Heading);
     color: var(--Text-Neutral-Tertiary);
     margin: 0;
   }
@@ -74,7 +78,7 @@ const { home = false } = Astro.props;
     font-size: var(--Font-Size-L);
     font-weight: var(--Font-Weight-Light);
     font-style: normal;
-    line-height: var(--Line-Height-Tight);
+    line-height: var(--Line-Height-Reading);
     color: var(--Text-Neutral-Secondary);
     white-space: pre-line; /* turns \n into line breaks */
   }
@@ -88,7 +92,7 @@ const { home = false } = Astro.props;
     font-size: var(--Font-Size-L);
     font-weight: var(--Font-Weight-Light);
     font-style: normal;
-    line-height: var(--Line-Height-Tight);
+    line-height: var(--Line-Height-Reading);
     color: var(--Text-Neutral-Primary);
   }
 
@@ -130,7 +134,7 @@ const { home = false } = Astro.props;
 
 <style>
   body {
-    font-family: var(--Font-Family);
+    font-family: var(--Font-Family-Body);
     margin: 0;
   }
 
