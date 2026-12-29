@@ -9,13 +9,11 @@ const perColor = dotsOf(LOGO.red).length;
 <section class="pattern-maker" aria-label="Pattern maker">
     <div class="intro">
         <h2>Make a pattern</h2>
-        <p>
-            My logo is a rubber band threaded around twelve dots: six red ones inside the band, six black
-            ones outside it. Shuffle them, or pick your own.
-        </p>
+        <p>Shuffle the dots, or pick your own.</p>
     </div>
 
-    <!-- What the board shows: "shape", "dots", "threading" between the two, or "picking". -->
+    <!-- What the board shows: "shape", "dots", "threading" between the two, or "picking". It starts as
+         "waiting", with no band yet, until the script below threads the logo. -->
     <div class="board" data-view="shape">
         <div class="grid" role="group" aria-label="Dots">
             {Array.from({ length: DOTS }, (_, dot) => (
@@ -25,6 +23,12 @@ const perColor = dotsOf(LOGO.red).length;
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
             <path class="band" d={threadBand(LOGO)} pathLength="1" />
         </svg>
+        <!-- Runs before first paint, so the finished logo never flashes. Without JS it just shows. -->
+        <script is:inline>
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                document.currentScript.parentElement.dataset.view = "waiting";
+            }
+        </script>
     </div>
 
     <div class="controls">
@@ -243,7 +247,7 @@ const perColor = dotsOf(LOGO.red).length;
             change({ red: 0, black: 0 });
         });
 
-        render();
+        thread();
     }
 
     document.querySelectorAll<HTMLElement>(".pattern-maker").forEach(initMaker);
@@ -254,7 +258,7 @@ const perColor = dotsOf(LOGO.red).length;
         display: grid;
         grid-template:
             "intro board" auto
-            "controls board" 1fr / minmax(0, 1fr) minmax(0, var(--Size-Board));
+            "controls board" 1fr / minmax(var(--Size-Slider), 1fr) minmax(0, var(--Size-Board));
         gap: var(--Space-24) var(--Space-64);
         padding-top: var(--Space-32);
     }
@@ -315,8 +319,8 @@ const perColor = dotsOf(LOGO.red).length;
     }
 
     /* Tinted under the band, as in the drawing. Solid while picking. */
-    :is([data-view="dots"], [data-view="threading"]) .dot[data-color="red"] { background: var(--Color-Accent-Light); }
-    :is([data-view="dots"], [data-view="threading"]) .dot[data-color="black"] { background: var(--Text-Neutral-Tertiary); }
+    :is([data-view="dots"], [data-view="threading"], [data-view="waiting"]) .dot[data-color="red"] { background: var(--Color-Accent-Light); }
+    :is([data-view="dots"], [data-view="threading"], [data-view="waiting"]) .dot[data-color="black"] { background: var(--Text-Neutral-Tertiary); }
     [data-view="picking"] .dot[data-color="red"] { background: var(--Color-Accent); }
     [data-view="picking"] .dot[data-color="black"] { background: var(--Text-Neutral-Primary); }
 
@@ -341,8 +345,12 @@ const perColor = dotsOf(LOGO.red).length;
         fill-opacity: 1;
     }
 
-    [data-view="threading"] .band {
+    :is([data-view="threading"], [data-view="waiting"]) .band {
         transition: none;
+    }
+
+    [data-view="waiting"] .band {
+        stroke: none;
     }
 
     .controls {
