@@ -228,15 +228,20 @@
 }
 
 /* Fit controls to the width of each panel, including in a two-column tablet layout. */
-@container (max-width: 29rem) {
-  .board-tools { gap: var(--Space-16) }
+@container (max-width: 32rem) {
   .matrix-panel .board-tools { gap: var(--Space-4) }
   #help span { display: none }
   #help { justify-content: center; width: var(--Space-32) }
+}
+@container (max-width: 29rem) {
+  .board-tools { gap: var(--Space-16) }
   kbd { display: none }
 }
+@container (max-width: 26rem) {
+  .key { flex-direction: column; align-items: flex-start; gap: 0 }
+}
 @container (max-width: 23rem) {
-  .board-tools, .key { gap: var(--Space-12) }
+  .board-tools { gap: var(--Space-12) }
   .key span, .toggle { gap: var(--Space-4) }
   .outline, .primary { padding: 0 var(--Space-12) }
   .guidance p { font-size: var(--small) }
@@ -245,7 +250,7 @@
   #copy .icon { display: none }
 }
 @container (max-width: 20rem) {
-  .board-tools, .key { gap: var(--Space-8) }
+  .board-tools { gap: var(--Space-8) }
   .primary { font-size: var(--small) }
 }
 @container (max-width: 19rem) {
