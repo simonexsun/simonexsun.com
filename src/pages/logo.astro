@@ -24,12 +24,6 @@ import shape from "../assets/rubberband/shape.svg?url";
         <symbol id="shuffle" viewBox="0 0 24 24">
           <path d="M3 6h2.5c6 0 6.5 12 13 12H21m-3.5-3.5L21 18l-3.5 3.5M3 18h2.5c2 0 3.35-1.46 4.6-3.45M14 9.3C15.3 7.35 16.5 6 18.5 6H21m-3.5-3.5L21 6l-3.5 3.5"/>
         </symbol>
-        <symbol id="undo" viewBox="0 0 24 24">
-          <path d="M9 5 3 10l6 5M3.75 10H15a5 5 0 1 1 0 10h-3"/>
-        </symbol>
-        <symbol id="reset" viewBox="0 0 24 24">
-          <path d="M4 4v6h6M4.35 9a8.25 8.25 0 1 1 .4 7"/>
-        </symbol>
         <symbol id="pointer" viewBox="0 0 24 24">
           <path d="m5 4 15 7-6 2.2L11.6 20 5 4Z"/>
         </symbol>
@@ -41,13 +35,10 @@ import shape from "../assets/rubberband/shape.svg?url";
     <div class="workspace">
       <section class="matrix-panel" aria-labelledby="matrix-heading">
         <div class="board-title">
-          <div class="board-tools">
-            <h2 id="matrix-heading">Pin and Thread</h2>
-            <button id="help" aria-label="How it works" class="plain" aria-haspopup="dialog" title="How it works">
-              <svg class="icon" aria-hidden="true"><use href="#info"/></svg><span>How it works</span>
-            </button>
-          </div>
-          <div class="key"><span><i class="inside"></i>6 inside</span><span><i class="outside"></i>6 outside</span></div>
+          <h2 id="matrix-heading">Pin and Thread</h2>
+          <button id="help" class="link-button" aria-haspopup="dialog">
+            <svg class="icon" aria-hidden="true"><use href="#info"/></svg><span>How it works</span>
+          </button>
         </div>
         <div class="board" id="editor">
           <div class="art" id="matrix">
@@ -68,17 +59,12 @@ import shape from "../assets/rubberband/shape.svg?url";
         </svg>
         <div class="board-title">
           <h2 id="shape-heading">Shape</h2>
-          <div class="board-tools">
-            <button class="plain toggle" id="grid" role="switch" aria-checked="true" aria-controls="guide-layer">
-              Show grid<span class="track"></span>
-            </button>
-            <button id="copy" class="pill outline" aria-label="Copy SVG">
-              <svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg><span>Copy SVG</span>
-            </button>
-          </div>
+          <button id="copy" class="link-button" aria-label="Copy SVG">
+            <svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg><span>Copy SVG</span>
+          </button>
         </div>
         <div class="board" id="result">
-          <div class="art" id="preview" role="img" aria-label="Filled shape made by wrapping the band around the selected dots">
+          <div class="art" id="preview" role="img" aria-label="Filled shape formed by the thread">
             <img class="layer" id="guide-layer" src={grid} alt="" draggable="false" />
             <div id="silhouette">
               <img class="layer source" src={shape} alt="" draggable="false" />
@@ -91,20 +77,9 @@ import shape from "../assets/rubberband/shape.svg?url";
       </section>
       <div class="guidance">
         <svg class="icon" aria-hidden="true"><use href="#pointer"/></svg>
-        <p id="hint" aria-live="polite">Select two spots to swap them, or drag a dot.</p>
+        <p id="hint">Drag a dot.</p>
       </div>
       <div class="controls">
-        <div class="history">
-          <button id="undo-button" class="round" aria-label="Undo" title="Undo (⌘/Ctrl Z)" disabled>
-            <svg class="icon" aria-hidden="true"><use href="#undo"/></svg>
-          </button>
-          <button id="redo-button" class="round" aria-label="Redo" title="Redo (⌘/Ctrl Shift Z)" disabled>
-            <svg class="icon mirror" aria-hidden="true"><use href="#undo"/></svg>
-          </button>
-          <button id="reset-button" class="round" aria-label="Reset to original" title="Reset to original" disabled>
-            <svg class="icon" aria-hidden="true"><use href="#reset"/></svg>
-          </button>
-        </div>
         <button class="pill primary" id="shuffle-button" aria-keyshortcuts="Space">
           <svg class="icon" aria-hidden="true"><use href="#shuffle"/></svg>Randomize<kbd>Space</kbd>
         </button>
@@ -118,7 +93,7 @@ import shape from "../assets/rubberband/shape.svg?url";
           <svg class="icon" aria-hidden="true"><use href="#close"/></svg>
         </button>
       </div>
-      <p>The starting shape is the S in my logo. Imagine a rubber band around the six red dots. The six black dots stay outside and push the band inward wherever they touch. Four spaces stay empty.</p>
+      <p>The starting shape is the S in my logo. The thread wraps around the red dots. Black dots push it inward.</p>
       <div class="example" aria-hidden="true">
         <svg viewBox="0 0 320 88">
           <g fill="#fff">
@@ -133,8 +108,8 @@ import shape from "../assets/rubberband/shape.svg?url";
           <path d="M24 44 A32 32 0 0 1 75.69 18.78 L140.31 69.22 A32 32 0 0 0 179.69 69.22 L244.31 18.78 A32 32 0 0 1 296 44" stroke="currentColor" fill="none" stroke-width="1.8"/>
         </svg>
       </div>
-      <p><strong>Pick two positions</strong> to swap them, including empty spaces. You can also drag a dot onto another position. Tap a selected dot again to cancel.</p>
-      <p><strong>Randomize</strong> finds a pattern where the band touches all twelve dots. When you move dots yourself, some may sit clear of the band.</p>
+      <p><strong>Drag a dot</strong> to an empty spot or drop it on another dot to swap places.</p>
+      <p><strong>Randomize</strong> finds a pattern where the thread touches all twelve dots.</p>
       <p><strong>Copy SVG</strong> copies just the filled shape. Paste it into Figma to edit the vector.</p>
     </dialog>
     <dialog id="manual-copy" aria-labelledby="manual-title">

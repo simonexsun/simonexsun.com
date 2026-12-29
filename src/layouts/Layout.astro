@@ -96,12 +96,14 @@ const { home = false } = Astro.props;
     color: var(--Text-Neutral-Primary);
   }
 
-  a {
+  a,
+  .link-button {
     color: var(--Text-Neutral-Secondary);
     text-decoration: none;
   }
 
-  a:hover {
+  a:hover,
+  .link-button:hover {
     color: var(--Text-Hover);
     transition: color var(--Duration-Slow) ease;
   }

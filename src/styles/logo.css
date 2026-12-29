@@ -2,7 +2,6 @@
 body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
 
 .logo-generator {
-  container: generator / inline-size;
   --paper: var(--Color-Background-Card);
   --ink: var(--Text-Neutral-Primary);
   --muted: var(--Text-Neutral-Secondary);
@@ -30,9 +29,8 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-.logo-generator button:disabled { opacity: var(--Opacity-Hint); cursor: default }
-.logo-generator button:focus-visible { outline: var(--Border-Focus); outline-offset: var(--Space-4) }
-.logo-generator button, .key, .board, .guidance { user-select: none; -webkit-user-select: none }
+.logo-generator :is(button, .pin):focus-visible { outline: var(--Border-Focus); outline-offset: var(--Space-4) }
+.logo-generator button, .board, .guidance { user-select: none; -webkit-user-select: none }
 .symbols { width: 0; height: 0; position: absolute }
 .icon {
   width: var(--Size-Icon);
@@ -44,14 +42,21 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   stroke-linecap: round;
   flex: none;
 }
-.mirror { transform: scaleX(-1) }
-.board-tools, .plain, .pill, .board-title, .key, .key span, .controls, .history, .guidance,
+.pill, .board-title, .controls, .guidance,
 .dialog-heading { display: flex; align-items: center }
-.pill, .plain, .round { transition: background-color var(--Duration-Fast), color var(--Duration-Fast), border-color var(--Duration-Fast), transform var(--Duration-Fast) }
-.plain { gap: var(--Space-8); font-size: var(--small); min-height: var(--Space-40); font-weight: var(--Font-Weight-Medium) }
+.pill, .round { transition: background-color var(--Duration-Fast), color var(--Duration-Fast), border-color var(--Duration-Fast), transform var(--Duration-Fast) }
 .pill { border-radius: var(--Border-Radius-Full); font-size: var(--Font-Size-S); height: var(--Size-Button); justify-content: center; gap: var(--Space-8); font-weight: var(--Font-Weight-Medium) }
-.outline { height: var(--Space-40); font-size: var(--small); border: var(--Border-Width) solid var(--Text-Neutral-Tertiary); padding: 0 var(--Space-16); gap: var(--Space-8) }
-#copy span { min-width: 4.9em }
+.logo-generator .link-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--Space-8);
+  min-width: var(--Space-40);
+  min-height: var(--Space-40);
+  white-space: nowrap;
+  font: var(--Font-Weight-Regular) var(--Font-Size-S)/var(--Line-Height-Heading) var(--Font-Family-Heading);
+}
+#copy span { min-width: 4.25em; text-align: end }
 #svg-code {
   width: 100%; margin-top: var(--Space-16); padding: var(--Space-12); resize: vertical;
   border: var(--Border-Default); border-radius: var(--Border-Radius-M); font: var(--small)/var(--Line-Height-Normal) monospace;
@@ -68,7 +73,7 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
 }
 .round { width: var(--Space-40); height: var(--Space-40); display: grid; place-items: center; border-radius: 50% }
 .round .icon { width: var(--Size-Icon); height: var(--Size-Icon) }
-.pill:active, .round:enabled:active { transform: scale(.96) }
+.pill:active, .round:active { transform: scale(.96) }
 .workspace {
   --board-gap: 7vw;
   display: grid;
@@ -90,28 +95,10 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
 }
 .board-title {
   justify-content: space-between;
-  gap: var(--Space-8);
   margin-bottom: var(--Space-24);
   min-height: var(--Space-40);
 }
-.board-tools { gap: var(--Space-24) }
-.board-title h2, .board-tools button { white-space: nowrap }
-.key { gap: var(--Space-16); font-size: var(--small); white-space: nowrap }
-.key span { gap: var(--Space-8) }
-.key i { width: 11px; height: 11px; border-radius: 50% }
-.inside { background: var(--red) }
-.outside { background: var(--ink) }
-.toggle { gap: var(--Space-8); font-weight: var(--Font-Weight-Regular) }
-.track {
-  width: 34px; height: 20px; border-radius: 15px; background: var(--Color-Dot-Shadow);
-  display: flex; align-items: center; padding: 3px; transition: background-color var(--Duration-Fast);
-}
-.track::after {
-  content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--paper);
-  transition: transform var(--Duration-Fast);
-}
-.toggle[aria-checked="true"] .track { background: var(--ink) }
-.toggle[aria-checked="true"] .track::after { transform: translateX(14px) }
+.board-title h2 { white-space: nowrap }
 .board {
   width: 100%;
   aspect-ratio: 1;
@@ -129,9 +116,7 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
 .layer { pointer-events: none; border-radius: 0 }
 .band-line { z-index: 1 }
 .logo-generator[data-original="true"] .generated, .logo-generator[data-original="false"] .source { display: none }
-#guide-layer { opacity: .36; transition: opacity var(--Duration-Fast) }
-#result.no-grid { background-color: var(--paper); box-shadow: inset 0 0 0 1px var(--Border-Color) }
-.no-grid #guide-layer { opacity: 0 }
+#guide-layer { opacity: .36 }
 /* Each peg is 158 units wide with a gap of 56 in the 800-unit drawing. */
 #cells {
   display: grid;
@@ -143,13 +128,14 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   position: relative;
   border-radius: 50%;
   touch-action: none;
+  -webkit-tap-highlight-color: transparent;
   cursor: grab;
   display: grid;
   place-items: center;
   --color: var(--ink);
 }
 .pin[data-color=r] { --color: var(--red) }
-.pin[data-color="."] { --color: transparent; background: #fff4 }
+.pin[data-color="."] { --color: transparent; background: #fff4; pointer-events: none; touch-action: auto }
 .pin::before {
   content: "";
   width: 32%;
@@ -158,23 +144,15 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   background-color: var(--color);
   transition: background-color var(--Duration-Fast), transform var(--Duration-Fast) cubic-bezier(.18,.72,.2,1.5);
 }
-.pin::after {
+/* Extend the grab area slightly beyond the visible circle. */
+.pin:not([data-color="."])::after {
   content: "";
   position: absolute;
   inset: -6%;
   border-radius: 50%;
-  border: 1.5px solid transparent;
 }
-.pin[aria-pressed=true]::after { border-color: var(--ink) }
-.pin[aria-pressed=true]::before { transform: scale(1.28) }
-.pin[data-color="."][aria-pressed=true]::before { background: var(--paper) }
-.pin.target::after { border-color: var(--ink); border-style: dashed }
-.pin.target::before { transform: scale(.65) }
-#cells.choosing .pin { cursor: pointer }
-#cells.dragging .pin { cursor: grabbing }
-.pin[data-color="."]::before { width: 28% }
-.pin[data-color="."]::after { border-color: transparent }
-.pin[data-color="."]:is([aria-pressed=true],.target)::after { border-color: var(--ink) }
+.pin.target::after { border: 1.5px dashed #15151388 }
+#cells.dragging, #cells.dragging .pin { cursor: grabbing }
 #lift { display: none }
 .stretching .source { display: none }
 .logo-generator.stretching .generated { display: block }
@@ -190,20 +168,12 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
 }
 .stretching #lift[data-color=r] { background: #debab7 }
 .stretching #lift[data-color=r]::before { background: var(--red) }
-.stretching #lift[data-color="."] { background: #f4f4f2 }
-.stretching #lift[data-color="."]::before { background: var(--paper) }
 .stretching .pin.lifted::before { visibility: hidden }
-.stretching #cells .pin[aria-pressed=true]::after { border-color: transparent }
-.stretching #cells .pin[data-color="."]::before { background-color: transparent }
-.stretching #cells .pin.target::after { border: 1.5px dashed #15151388 }
 .stretching #cells .pin::before { transition: none; transform: none }
 .guidance { align-self: center; gap: var(--Space-8); color: var(--muted); font-size: var(--small); letter-spacing: -.012em }
 .guidance .icon { width: var(--Size-Icon); height: var(--Size-Icon) }
 .guidance p { text-wrap: pretty; font-size: var(--Font-Size-S); line-height: var(--Line-Height-Normal) }
-.controls { justify-content: space-between }
-.history { gap: 3px; margin-left: -9px }
-#reset-button { margin-left: 8px; position: relative }
-#reset-button::before { content: ""; position: absolute; width: 1px; height: 18px; left: -6px; background-color: var(--Color-Dot-Shadow) }
+.controls { justify-content: flex-end }
 .logo-generator dialog {
   background: var(--paper);
   border: 0;
@@ -221,60 +191,30 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
 .example svg { display: block; margin: auto; max-width: 300px }
 .red-fill { fill: var(--red) }
 @media (hover: hover) {
-  .round:enabled:hover, .outline:hover { background: var(--paper); border-color: var(--Color-Dot) }
-  dialog .round:enabled:hover { background: var(--Color-Background-Page) }
-  #help:hover { color: var(--Text-Hover) }
+  dialog .round:hover { background: var(--Color-Background-Page) }
   .primary:hover { background: var(--muted) }
   .pin:hover::before { transform: scale(1.22) }
-  .pin[data-color="."]:hover::before { background: var(--paper) }
-  .choosing .pin:hover::after { border-color: var(--ink); border-style: dashed }
-  .choosing .pin[aria-pressed=true]:hover::after { border-style: solid }
 }
-@media (hover: none) and (pointer: coarse) {
+/* Keep the keyboard hint on desktop. Tablets can also have a mouse or trackpad. */
+@media (max-width: 1024px), (any-pointer: coarse) {
   .logo-generator kbd { display: none }
 }
 
 /* Fit controls to the width of each panel, including in a two-column tablet layout. */
-@container (max-width: 32rem) {
-  .matrix-panel .board-tools { gap: var(--Space-4) }
-  #help span { display: none }
-  #help { justify-content: center; width: var(--Space-32) }
-}
-@container (max-width: 29rem) {
-  .board-tools { gap: var(--Space-16) }
-}
-@container (max-width: 26rem) {
-  .key { flex-direction: column; align-items: flex-start; gap: 0 }
-}
 @container (max-width: 23rem) {
-  .board-tools { gap: var(--Space-12) }
-  .key span, .toggle { gap: var(--Space-4) }
-  .outline, .primary { padding: 0 var(--Space-12) }
+  .primary { padding: 0 var(--Space-12) }
   .logo-generator kbd { margin-left: 0; padding-inline: var(--Space-4) }
   .guidance p { font-size: var(--small) }
-  .guidance .icon { display: none }
   .board-title h2 { font-size: var(--Font-Size-L) }
-  #copy .icon { display: none }
 }
 @container (max-width: 21rem) {
   .primary { font-size: var(--small) }
-  .history { gap: 0 }
-  .history .round { width: var(--Space-32) }
-}
-@container (max-width: 20rem) {
-  .board-tools { gap: var(--Space-8) }
 }
 @container (max-width: 19rem) {
-  .board-tools button, .key { font-size: var(--tiny) }
-  #help { width: var(--Space-24) }
-  .outline, .primary { padding: 0 var(--Space-8) }
-  .key i { width: var(--Space-8); height: var(--Space-8) }
+  .primary { padding: 0 var(--Space-8) }
 }
-@container (max-width: 17rem) {
-  .primary .icon { display: none }
-}
-/* Stack once two panels and the portfolio's column gap no longer fit. */
-@container generator (width < 38rem) {
+/* With the site's 10vw margins, 47.5rem leaves 38rem for the two panels. */
+@media (width < 47.5rem) {
   .workspace {
     --board-gap: var(--Space-32);
     grid-template-columns: minmax(0, 1fr);
@@ -282,13 +222,41 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
     padding-top: var(--Space-32);
   }
   .board-title { margin-bottom: var(--Space-12) }
-  .board { max-height: max(15rem, 50svh - 11rem) }
-  .shape-panel { grid-row: 4; margin-top: var(--Space-12) }
+  .board { max-height: max(14rem, 50svh - 12rem) }
+  .shape-panel { grid-row: 3; margin-top: var(--Space-12) }
   .arrow { inset: auto 0 100%; transform: rotate(90deg) scale(.8) }
   .guidance { grid-row: 2 }
-  .controls { grid-row: 3 }
-  .primary { height: var(--Space-40) }
   .logo-generator dialog { padding: var(--Space-24) }
+}
+/* Keep the actions reachable in the stacked layout and on landscape phones. */
+@media (width < 47.5rem), (any-pointer: coarse) and (max-height: 600px) {
+  .workspace {
+    --bar-bottom: calc(var(--Space-16) + env(safe-area-inset-bottom, 0px));
+    --bar-height: calc(var(--Space-40) + 2 * var(--Space-8));
+    /* Layout already supplies page padding. Leave the last board clear of the bar. */
+    padding-bottom: max(0px, var(--bar-bottom) + var(--bar-height) + var(--Space-16) - var(--Space-Page-Y));
+  }
+  .controls {
+    position: fixed;
+    justify-content: space-between;
+    z-index: 2;
+    inset: auto var(--Space-16) var(--bar-bottom);
+    margin-inline: auto;
+    max-width: clamp(18rem, 100vw - 2 * var(--Space-Page-X), var(--Size-Card));
+    padding: var(--Space-8);
+    border-radius: var(--Border-Radius-Full);
+    background: var(--paper);
+    box-shadow: var(--Shadow-Card);
+  }
+  .controls .link-button { padding-inline: var(--Space-12) }
+  .primary { height: var(--Space-40) }
+}
+@media (any-pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  /* A sticky header and the floating controls would cover the board on short screens. */
+  body:has(.logo-generator) > nav { position: static }
+  @media (min-width: 47.5rem) {
+    .board { max-height: max(14rem, 100svh - 14rem) }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .logo-generator *, .logo-generator *::before, .logo-generator *::after { transition: none !important }
