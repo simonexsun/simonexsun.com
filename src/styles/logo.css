@@ -88,11 +88,10 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   pointer-events: none;
 }
 .board-title {
-  gap: var(--Space-24);
   margin-bottom: var(--Space-24);
   min-height: var(--Space-40);
 }
-.matrix-panel .board-title { gap: 0 }
+.shape-panel .board-title { justify-content: space-between }
 .board-title h2, .board-title button { white-space: nowrap }
 .board {
   width: 100%;
@@ -200,11 +199,7 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
 }
 
 /* Fit controls to the width of each panel, including in a two-column tablet layout. */
-@container (max-width: 29rem) {
-  .board-title { gap: var(--Space-16) }
-}
 @container (max-width: 23rem) {
-  .board-title { gap: var(--Space-12) }
   .outline, .primary { padding: 0 var(--Space-12) }
   .logo-generator kbd { margin-left: 0; padding-inline: var(--Space-4) }
   .guidance p { font-size: var(--small) }
@@ -214,9 +209,6 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   .primary { font-size: var(--small) }
   .history { gap: 0 }
   .history .round { width: var(--Space-32) }
-}
-@container (max-width: 20rem) {
-  .board-title { gap: var(--Space-8) }
 }
 @container (max-width: 19rem) {
   .board-title button { font-size: var(--tiny) }
