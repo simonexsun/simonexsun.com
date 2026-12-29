@@ -1,5 +1,6 @@
-/* Loaded only by the logo generator. The art and its controls resize with the viewport. */
-:root {
+/* Layout.astro owns the header, page margins and typography. */
+.logo-generator {
+  container: generator / inline-size;
   --paper: var(--Color-Background-Card);
   --ink: var(--Text-Neutral-Primary);
   --muted: var(--Text-Neutral-Secondary);
@@ -7,19 +8,16 @@
   --board: var(--Color-Dot-Face);
   --small: var(--Font-Size-XS);
   --tiny: var(--Font-Size-2XS);
-  --gutter: max(5vw, (100vw - 2 * var(--size) - var(--gap)) / 2);
-  --gap: clamp(65px, 7.6vw, 124px);
-  --top-height: clamp(78px, 10.6svh, 104px);
-  --size: max(320px, min(40vw, 580px, calc(100svh - var(--top-height) - 244px)));
-  font: var(--Font-Size-S)/var(--Line-Height-Normal) var(--Font-Family-Body);
-  letter-spacing: -.015em;
   color: var(--ink);
-  background: var(--paper);
-  -webkit-font-smoothing: antialiased;
+  line-height: var(--Line-Height-Normal);
 }
-* { box-sizing: border-box }
-body, h1, h2, p, button { margin: 0 }
-button {
+
+.logo-generator *,
+.logo-generator *::before,
+.logo-generator *::after { box-sizing: border-box }
+.logo-generator :is(h2, p) { margin: 0 }
+.logo-generator p { white-space: normal }
+:where(.logo-generator) button {
   cursor: pointer;
   padding: 0;
   font: inherit;
@@ -30,9 +28,9 @@ button {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-button:disabled { opacity: var(--Opacity-Hint); cursor: default }
-a:focus-visible, button:focus-visible { outline: var(--Border-Focus); outline-offset: var(--Space-4) }
-button, .key, .board, .guidance { user-select: none; -webkit-user-select: none }
+.logo-generator button:disabled { opacity: var(--Opacity-Hint); cursor: default }
+.logo-generator button:focus-visible { outline: var(--Border-Focus); outline-offset: var(--Space-4) }
+.logo-generator button, .key, .board, .guidance { user-select: none; -webkit-user-select: none }
 .symbols { width: 0; height: 0; position: absolute }
 .icon {
   width: var(--Size-Icon);
@@ -45,28 +43,8 @@ button, .key, .board, .guidance { user-select: none; -webkit-user-select: none }
   flex: none;
 }
 .mirror { transform: scaleX(-1) }
-.masthead, .wordmark, nav, .plain, .pill, .board-title, .key, .key span, .controls, .history, .guidance,
+.board-tools, .plain, .pill, .board-title, .key, .key span, .controls, .history, .guidance,
 .dialog-heading { display: flex; align-items: center }
-.masthead {
-  height: var(--top-height);
-  padding: 0 var(--gutter);
-  border-bottom: var(--Border-Default);
-  justify-content: space-between;
-}
-.wordmark { gap: var(--Space-24) }
-.wordmark a { display: block; width: var(--Size-Logo); transition: opacity var(--Duration-Fast) }
-.wordmark a:hover { opacity: var(--Opacity-Dim) }
-.wordmark img { display: block; width: 100%; height: auto; margin-left: -3.2% }
-h1, h2 { font-family: var(--Font-Family-Heading); line-height: var(--Line-Height-Heading) }
-h1 {
-  border-left: var(--Border-Default);
-  padding-left: var(--Space-24);
-  font-size: var(--Font-Size-L);
-  font-weight: var(--Font-Weight-Medium);
-  color: var(--muted);
-}
-h2 { font-weight: var(--Font-Weight-SemiBold); font-size: var(--Font-Size-XL) }
-nav { gap: var(--Space-24) }
 .pill, .plain, .round { transition: background-color var(--Duration-Fast), color var(--Duration-Fast), border-color var(--Duration-Fast), transform var(--Duration-Fast) }
 .plain { gap: var(--Space-8); font-size: var(--small); min-height: var(--Space-40); font-weight: var(--Font-Weight-Medium) }
 .pill { border-radius: var(--Border-Radius-Full); font-size: var(--Font-Size-S); height: var(--Size-Button); justify-content: center; gap: var(--Space-8); font-weight: var(--Font-Weight-Medium) }
@@ -78,7 +56,7 @@ nav { gap: var(--Space-24) }
 }
 .primary { background: var(--ink); color: var(--paper); padding: 0 var(--Space-24) }
 .primary .icon { width: var(--Size-Icon); height: var(--Size-Icon) }
-kbd {
+.logo-generator kbd {
   padding: var(--Space-4) var(--Space-8);
   font: var(--tiny)/1 var(--Font-Family-Body);
   border-radius: var(--Border-Radius-S);
@@ -89,20 +67,22 @@ kbd {
 .round { width: var(--Space-40); height: var(--Space-40); display: grid; place-items: center; border-radius: 50% }
 .round .icon { width: var(--Size-Icon); height: var(--Size-Icon) }
 .pill:active, .round:enabled:active { transform: scale(.96) }
-main {
-  min-height: calc(100svh - var(--top-height));
-  display: grid;
-  place-items: center;
-  padding: var(--Space-40) 0 var(--Space-48);
-}
 .workspace {
   display: grid;
-  grid-template-columns: var(--size) var(--gap) var(--size);
-  align-items: center;
-  row-gap: var(--Space-24);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--Space-24) var(--Space-32);
+  padding-top: var(--Space-48);
 }
-.board-title { justify-content: space-between; margin-bottom: var(--Space-16); min-height: var(--Space-40) }
-.key { column-gap: 20px; font-size: var(--small) }
+.workspace > * { container-type: inline-size }
+.board-title {
+  justify-content: space-between;
+  gap: var(--Space-8);
+  margin-bottom: var(--Space-24);
+  min-height: var(--Space-40);
+}
+.board-tools { gap: var(--Space-24) }
+.board-title h2, .board-tools button { white-space: nowrap }
+.key { gap: var(--Space-16); font-size: var(--small); white-space: nowrap }
 .key span { gap: var(--Space-8) }
 .key i { width: 11px; height: 11px; border-radius: 50% }
 .inside { background: var(--red) }
@@ -118,21 +98,23 @@ main {
 }
 .toggle[aria-checked="true"] .track { background: var(--ink) }
 .toggle[aria-checked="true"] .track::after { transform: translateX(14px) }
-.arrow { color: var(--Text-Neutral-Tertiary); justify-self: center; margin-top: calc(var(--Space-40) + var(--Space-16)); width: 34% }
 .board {
   width: 100%;
   aspect-ratio: 1;
+  /* Keep the controls in view on short laptops and the artwork square. */
+  max-height: max(22rem, 100svh - 19rem);
+  container-type: size;
   background: var(--board);
   display: grid;
   place-items: center;
-  border-radius: var(--Border-Radius-M);
+  border-radius: var(--Border-Radius-L);
   transition: background var(--Duration-Fast);
 }
-.art { width: 82%; aspect-ratio: 1; position: relative; isolation: isolate }
+.art { width: 82cqmin; aspect-ratio: 1; position: relative; isolation: isolate }
 .layer, #cells, #silhouette { position: absolute; width: 100%; height: 100%; inset: 0; overflow: visible }
-.layer { pointer-events: none }
+.layer { pointer-events: none; border-radius: 0 }
 .band-line { z-index: 1 }
-body[data-original="true"] .generated, body[data-original="false"] .source { display: none }
+.logo-generator[data-original="true"] .generated, .logo-generator[data-original="false"] .source { display: none }
 #guide-layer { opacity: .36; transition: opacity var(--Duration-Fast) }
 #result.no-grid { background-color: var(--paper); box-shadow: inset 0 0 0 1px var(--Border-Color) }
 .no-grid #guide-layer { opacity: 0 }
@@ -181,7 +163,7 @@ body[data-original="true"] .generated, body[data-original="false"] .source { dis
 .pin[data-color="."]:is([aria-pressed=true],.target)::after { border-color: var(--ink) }
 #lift { display: none }
 .stretching .source { display: none }
-body.stretching .generated { display: block }
+.logo-generator.stretching .generated { display: block }
 .stretching #lift {
   display: grid; place-items: center; position: absolute; pointer-events: none;
   width: 19.75%; aspect-ratio: 1; border-radius: 50%;
@@ -203,13 +185,12 @@ body.stretching .generated { display: block }
 .stretching #cells .pin::before { transition: none; transform: none }
 .guidance { align-self: center; gap: var(--Space-8); color: var(--muted); font-size: var(--small); letter-spacing: -.012em }
 .guidance .icon { width: var(--Size-Icon); height: var(--Size-Icon) }
-.guidance p { text-wrap: pretty }
-.controls { grid-column: 3; justify-content: space-between }
+.guidance p { text-wrap: pretty; font-size: var(--Font-Size-S); line-height: var(--Line-Height-Normal) }
+.controls { justify-content: space-between }
 .history { gap: 3px; margin-left: -9px }
 #reset-button { margin-left: 8px; position: relative }
 #reset-button::before { content: ""; position: absolute; width: 1px; height: 18px; left: -6px; background-color: var(--Color-Dot-Shadow) }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-dialog {
+.logo-generator dialog {
   background: var(--paper);
   border: 0;
   color: inherit;
@@ -218,72 +199,68 @@ dialog {
   width: min(calc(100% - 32px), 452px);
   box-shadow: var(--Shadow-Card);
 }
-dialog::backdrop { background: #16161455; backdrop-filter: blur(4px) }
+.logo-generator dialog::backdrop { background: #16161455; backdrop-filter: blur(4px) }
 .dialog-heading { justify-content: space-between; margin: -5px -10px 14px 0 }
-.dialog-heading h2 { font-size: var(--Font-Size-2XL) }
-dialog p { line-height: var(--Line-Height-Reading); margin: var(--Space-16) 0 0; color: var(--muted) }
-dialog strong { color: var(--ink); font-weight: var(--Font-Weight-Medium) }
+.logo-generator dialog p { font-size: var(--Font-Size-S); line-height: var(--Line-Height-Reading); margin: var(--Space-16) 0 0; color: var(--muted) }
+.logo-generator dialog strong { color: var(--ink); font-weight: var(--Font-Weight-Medium) }
 .example { margin: var(--Space-16) 0; background: var(--board); padding: var(--Space-12); border-radius: var(--Border-Radius-M) }
 .example svg { display: block; margin: auto; max-width: 300px }
 .red-fill { fill: var(--red) }
 @media (hover: hover) {
   .round:enabled:hover, .outline:hover { background: var(--Color-Background-Page); border-color: var(--Color-Dot) }
-  #help:hover { color: var(--muted) }
+  #help:hover { color: var(--Text-Hover) }
   .primary:hover { background: var(--muted) }
   .pin:hover::before { transform: scale(1.22) }
   .pin[data-color="."]:hover::before { background: var(--paper) }
   .choosing .pin:hover::after { border-color: var(--ink); border-style: dashed }
   .choosing .pin[aria-pressed=true]:hover::after { border-style: solid }
 }
-@media (max-width: 900px), (max-height: 760px) {
-  :root { --gap: 6.5vw; --size: min(42.5vw, max(340px, calc(100svh - 252px))); --top-height: 74px }
-  main { padding: var(--Space-24) 0 var(--Space-32) }
-  .workspace { row-gap: var(--Space-16) }
-  .board-title { margin-bottom: var(--Space-8) }
-  .arrow { margin-top: var(--Space-48); width: 45% }
-  .key { gap: 13px }
-  h2 { font-size: var(--Font-Size-L) }
+
+/* Fit controls to the width of each panel, including in a two-column tablet layout. */
+@container (max-width: 29rem) {
+  .board-tools { gap: var(--Space-16) }
+  .matrix-panel .board-tools { gap: var(--Space-4) }
+  #help span { display: none }
+  #help { justify-content: center; width: var(--Space-32) }
   kbd { display: none }
-  .primary { height: 44px; padding: 0 var(--Space-16); font-size: var(--small) }
 }
-@media (max-width: 745px) {
-  :root { --top-height: 66px; --gutter: 5vw; --size: min(90vw, 410px) }
-  h1 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; padding: 0; border: 0 }
-  .wordmark a { width: min(43vw, var(--Size-Logo)) }
-  nav { gap: var(--Space-12) }
-  #help span, .arrow { display: none }
-  #help { width: 28px; justify-content: center }
-  #help .icon { width: 21px; height: 21px }
-  .outline { height: 36px; padding: 0 var(--Space-12); gap: var(--Space-8) }
-  .outline .icon { width: var(--Space-16); height: var(--Space-16) }
-  main { padding: var(--Space-8) 0 var(--Space-16); align-items: start }
-  .workspace { grid-template-columns: var(--size); row-gap: 0 }
-  .matrix-panel { grid-row: 1 }
-  .guidance { grid-row: 2; margin: var(--Space-8) 0; min-height: 22px }
+@container (max-width: 23rem) {
+  .board-tools, .key { gap: var(--Space-12) }
+  .key span, .toggle { gap: var(--Space-4) }
+  .outline, .primary { padding: 0 var(--Space-12) }
+  .guidance p { font-size: var(--small) }
   .guidance .icon { display: none }
-  .controls { grid-column: 1; grid-row: 3; padding-bottom: var(--Space-12); border-bottom: var(--Border-Default) }
-  .shape-panel { grid-row: 4; margin-top: var(--Space-8) }
-  .board-title { min-height: 34px; margin-bottom: 6px }
-  .board {
-    --mobile-board: clamp(265px, calc(50svh - 145px), var(--size));
-    height: var(--mobile-board);
-    aspect-ratio: auto;
-  }
-  .art { width: calc(var(--mobile-board) * .86) }
-  .history { gap: var(--Border-Width) }
-  .key { gap: 14px }
-  .key span { gap: 6px }
-  .key i { width: 10px; height: 10px }
-  dialog { padding: var(--Space-24) }
+  .board-title h2 { font-size: var(--Font-Size-L) }
+  #copy .icon { display: none }
 }
-@media (max-width: 375px) {
-  h2 { font-size: var(--Font-Size-M) }
-  nav { gap: var(--Space-8) }
-  .outline { font-size: var(--tiny); padding: 0 10px }
-  .primary { padding: 0 var(--Space-12) }
-  .key { font-size: var(--tiny); gap: var(--Space-8) }
-  .history .round { width: 36px }
+@container (max-width: 20rem) {
+  .board-tools, .key { gap: var(--Space-8) }
+  .primary { font-size: var(--small) }
+}
+@container (max-width: 19rem) {
+  .board-tools button, .key { font-size: var(--tiny) }
+  #help { width: var(--Space-24) }
+  .outline, .primary { padding: 0 var(--Space-8) }
+  .key i { width: var(--Space-8); height: var(--Space-8) }
+  .history { gap: 0 }
+  .history .round { width: var(--Space-32) }
+  .primary .icon { display: none }
+}
+/* Stack once two panels and the portfolio's column gap no longer fit. */
+@container generator (width < 38rem) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--Space-12);
+    padding-top: var(--Space-32);
+  }
+  .board-title { margin-bottom: var(--Space-12) }
+  .board { max-height: max(15rem, 50svh - 11rem) }
+  .shape-panel { grid-row: 4; margin-top: var(--Space-12) }
+  .guidance { grid-row: 2 }
+  .controls { grid-row: 3 }
+  .primary { height: var(--Space-40) }
+  .logo-generator dialog { padding: var(--Space-24) }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important }
+  .logo-generator *, .logo-generator *::before, .logo-generator *::after { transition: none !important }
 }
