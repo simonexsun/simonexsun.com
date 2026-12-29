@@ -22,7 +22,9 @@ const shorten = (years: string) =>
                 <img class="logo" src="/logo.png" alt="Simone X Sun" width="270" height="59" draggable="false" />
             </a>
         </h2>
-        <Image class="photo" src={portrait} alt="Simone Sun" width={64} height={64} densities={[1, 2, 3]} loading="eager" draggable="false" />
+        <a class="photo" href="/about" title="More about me" draggable="false">
+            <Image src={portrait} alt="Simone Sun" width={64} height={64} densities={[1, 2, 3]} loading="eager" draggable="false" />
+        </a>
         <p class="blurb">
             Simone Sun is a <em>product designer</em> and <em>prototyper</em> based in Brooklyn, NY.
             She designs digital products and prototypes them with code.
@@ -78,6 +80,14 @@ const shorten = (years: string) =>
         width: var(--Size-Avatar);
         height: var(--Size-Avatar);
         border-radius: var(--Border-Radius-Full);
+        transition: opacity var(--Duration-Fast) ease;
+    }
+
+    .photo img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: inherit;
         object-fit: cover;
     }
 
@@ -92,12 +102,17 @@ const shorten = (years: string) =>
         transition: opacity var(--Duration-Fast) ease;
     }
 
-    h2 a:hover {
+    h2 a:hover,
+    .photo:hover {
         opacity: var(--Opacity-Dim);
     }
 
     h2 a:focus-visible {
         border-radius: var(--Border-Radius-S);
+        outline: var(--Border-Focus);
+    }
+
+    .photo:focus-visible {
         outline: var(--Border-Focus);
     }
 

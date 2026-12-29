@@ -380,7 +380,12 @@ const perColor = dotsOf(LOGO.red).length;
         height: var(--Space-24);
         margin: 0;
         accent-color: var(--Text-Neutral-Primary);
+        outline: none; /* No ring. The label darkens instead. */
         cursor: pointer;
+    }
+
+    .amount:has(input:focus-visible) {
+        color: var(--Text-Neutral-Primary);
     }
 
     .options [hidden] {
@@ -453,7 +458,7 @@ const perColor = dotsOf(LOGO.red).length;
         text-wrap: pretty;
     }
 
-    :is(button, input):focus-visible {
+    button:focus-visible {
         outline: var(--Border-Focus);
         outline-offset: var(--Border-Width);
     }
