@@ -68,6 +68,8 @@
   --Size-Logo-Card: 270px; /* Shrinks to fit on phones. */
   --Size-Card: 480px;
   --Size-Title-Card: 360px; /* How wide a project title runs before it wraps. */
+  --Size-Board: 520px; /* The dots on the pattern page. */
+  --Size-Slider: 320px;
   --Size-Embed: 400px;
   --Size-Embed-Tall: min(720px, 85vh);
   --Size-Dot: 20px;
@@ -92,6 +94,7 @@
   --Shadow-Card: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 28px -8px rgb(0 0 0 / 0.12);
   /* The edge of a pressed-in dot, for longer shapes. Matches --Pattern-Dots. */
   --Shadow-Dot: -1.2px -0.4px 1px var(--Color-Dot-Shadow), 1.6px 0.4px 1px var(--Color-Dot-Highlight);
+  --Shadow-Dot-L: -3px -1px 2px var(--Color-Dot-Shadow), 4px 1px 2px var(--Color-Dot-Highlight); /* The same, on dots about four times the size. */
   --Blur: 10px;
   --Opacity-Strong: 0.8;
   --Opacity-Dim: 0.7;

@@ -36,13 +36,14 @@ npm run preview
 
 ## 🎨 Design Tokens
 
-Every color, font, size, space, border, corner, shadow and transition lives in `src/styles/tokens.css`. Components use `var(--…)` only, with no raw values and no `style` attributes. Two exceptions: media query breakpoints (CSS variables don't work there; they are listed at the top of the file), and the gesture and animation timings in the `CardStack` and `DotField` scripts. If a design needs a new value, check for an existing token first, then add one there.
+Every color, font, size, space, border, corner, shadow and transition lives in `src/styles/tokens.css`. Components use `var(--…)` only, with no raw values and no `style` attributes. Two exceptions: media query breakpoints (CSS variables don't work there; they are listed at the top of the file), and the gesture and animation timings in the `CardStack`, `DotField` and `PatternMaker` scripts. If a design needs a new value, check for an existing token first, then add one there.
 
 ## 🧩 Components
 
 - `CardStack` - the homepage stack: `AboutCard` first, then a `ProjectCard` per project. The header, on every other page, links to `/#work` and `/#about`
 - `DetailList` - the "label ........ value" rows on both kinds of card
 - `SocialLinks` - the profile icons on the About card and the About page. Edit the links there
+- `PatternMaker` - the `/pattern` page, which opens from the logo on the homepage: shuffle or pick 2 to 8 dots of each color and a band is threaded around them, the way the logo was made. The geometry is in `src/lib/band.ts`; run `node scripts/find-bands.mjs` again if its rules change
 - `HeroSection`, `StoryBlock`, `HorizontalBreak`, `Embed` - building blocks for project pages
 
 ## 📁 Project Management

@@ -1,0 +1,500 @@
+---
+// Makes patterns the way the logo was made. The rules and the geometry are in src/lib/band.ts.
+import { DOTS, LOGO, MAX_PER_COLOR, MIN_PER_COLOR, SIZE, dotsOf, threadBand } from "../lib/band";
+
+const colorOf = (dot: number) => ((LOGO.red >> dot) & 1 ? "red" : (LOGO.black >> dot) & 1 ? "black" : undefined);
+const perColor = dotsOf(LOGO.red).length;
+---
+
+<section class="pattern-maker" aria-label="Pattern maker">
+    <div class="intro">
+        <h2>Make a pattern</h2>
+        <p>
+            My logo is a rubber band threaded around twelve dots: six red ones inside the band, six black
+            ones outside it. Shuffle them, or pick your own.
+        </p>
+    </div>
+
+    <!-- What the board shows: "shape", "dots", "threading" between the two, or "picking". -->
+    <div class="board" data-view="shape">
+        <div class="grid" role="group" aria-label="Dots">
+            {Array.from({ length: DOTS }, (_, dot) => (
+                <button type="button" class="dot" data-color={colorOf(dot)} />
+            ))}
+        </div>
+        <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
+            <path class="band" d={threadBand(LOGO)} pathLength="1" />
+        </svg>
+    </div>
+
+    <div class="controls">
+        <div class="actions">
+            <button type="button" class="button primary" data-shuffle>Shuffle</button>
+            <button type="button" class="button" data-pick>Pick dots</button>
+        </div>
+        <label class="amount">
+            <span>Dots per color</span>
+            <output data-amount>{perColor} red, {perColor} black</output>
+            <input
+                type="range"
+                min={MIN_PER_COLOR}
+                max={MAX_PER_COLOR}
+                value={perColor}
+                autocomplete="off"
+                data-slider
+            />
+        </label>
+        <div class="options">
+            <button type="button" class="option" data-toggle aria-pressed="false">Show dots</button>
+            <div class="colors" role="group" aria-label="Color to place" hidden>
+                <button type="button" class="option" data-tool="red" aria-pressed="true">
+                    <span class="swatch"></span><span>Red <span data-count>0/{perColor}</span></span>
+                </button>
+                <button type="button" class="option" data-tool="black" aria-pressed="false">
+                    <span class="swatch"></span><span>Black <span data-count>0/{perColor}</span></span>
+                </button>
+            </div>
+        </div>
+        <p class="status" aria-live="polite" data-status></p>
+    </div>
+</section>
+
+<script>
+    import { DOTS, LOGO, allSelections, dotsOf, threadBand, type Selection } from "../lib/band";
+
+    type Color = keyof Selection;
+    const THREAD_MS = 900;
+    const other = (color: Color): Color => (color === "red" ? "black" : "red");
+
+    function initMaker(root: HTMLElement) {
+        const board = root.querySelector<HTMLElement>(".board")!;
+        const dots = [...root.querySelectorAll<HTMLButtonElement>(".dot")];
+        const band = root.querySelector<SVGPathElement>(".band")!;
+        const colors = root.querySelector<HTMLElement>(".colors")!;
+        const tools = [...root.querySelectorAll<HTMLButtonElement>("[data-tool]")];
+        const toggle = root.querySelector<HTMLButtonElement>("[data-toggle]")!;
+        const status = root.querySelector<HTMLElement>("[data-status]")!;
+        const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+        const slider = root.querySelector<HTMLInputElement>("[data-slider]")!;
+        const amount = root.querySelector<HTMLOutputElement>("[data-amount]")!;
+
+        // Unpacked the first time each number of dots is used.
+        const unpacked = new Map<number, Selection[]>();
+        function selectionsOf(size: number) {
+            const selections = unpacked.get(size) ?? allSelections(size);
+            unpacked.set(size, selections);
+            return selections;
+        }
+
+        let picked: Selection = { ...LOGO };
+        let perColor = dotsOf(LOGO.red).length;
+        let tool: Color = "red";
+        let showDots = false;
+        let threading: Animation | null = null;
+
+        const count = (color: Color) => dotsOf(picked[color]).length;
+        const isComplete = () => count("red") === perColor && count("black") === perColor;
+        const colorOf = (dot: number): Color | undefined =>
+            (picked.red >> dot) & 1 ? "red" : (picked.black >> dot) & 1 ? "black" : undefined;
+
+        // The bands that can still be made from the dots picked so far.
+        const possible = () =>
+            selectionsOf(perColor).filter(
+                ({ red, black }) =>
+                    (red & picked.red) === picked.red && (black & picked.black) === picked.black
+            );
+
+        // The dots that can still take this color and leave a way to finish the band.
+        function openDots(color: Color) {
+            if (count(color) === perColor) return 0;
+            const open = possible().reduce((mask, selection) => mask | selection[color], 0);
+            return open & ~(picked.red | picked.black);
+        }
+
+        function hint(open: number) {
+            if (!isComplete()) {
+                const left = perColor - count(tool);
+                const someBlocked = dotsOf(open | picked.red | picked.black).length < DOTS;
+                const place = tool === "red" ? "inside" : "outside";
+                return `Pick ${left} ${tool} ${left === 1 ? "dot" : "dots"} to go ${place} the band.${someBlocked ? " The faded ones won’t fit." : ""}`;
+            }
+            return showDots ? "Take a dot off to change the pattern." : "";
+        }
+
+        function render() {
+            const complete = isComplete();
+            if (count(tool) === perColor) tool = other(tool);
+            const open = complete ? 0 : openDots(tool);
+
+            board.dataset.tool = tool;
+            if (!threading) board.dataset.view = !complete ? "picking" : showDots ? "dots" : "shape";
+            dots.forEach((button, dot) => {
+                const color = colorOf(dot);
+                if (color) button.dataset.color = color;
+                else delete button.dataset.color;
+                const position = `Row ${Math.floor(dot / 4) + 1}, column ${(dot % 4) + 1}`;
+                button.setAttribute("aria-label", `${position}: ${color ?? "empty"}`);
+                // Not `disabled`, which would drop keyboard focus as the dots around it fill up.
+                button.setAttribute("aria-disabled", String(!color && !((open >> dot) & 1)));
+            });
+
+            toggle.hidden = !complete;
+            toggle.setAttribute("aria-pressed", String(showDots));
+            colors.hidden = complete;
+            for (const button of tools) {
+                const color = button.dataset.tool as Color;
+                button.querySelector("[data-count]")!.textContent = `${count(color)}/${perColor}`;
+                button.setAttribute("aria-pressed", String(color === tool));
+                button.setAttribute("aria-disabled", String(count(color) === perColor));
+            }
+            amount.textContent = `${perColor} red, ${perColor} black`;
+            slider.setAttribute("aria-valuetext", amount.textContent);
+            const text = hint(open);
+            if (status.textContent !== text) status.textContent = text;
+        }
+
+        function stopThreading() {
+            threading?.cancel();
+            threading = null;
+        }
+
+        // Runs the band around the dots, then fills it in.
+        function thread() {
+            stopThreading();
+            band.setAttribute("d", threadBand(picked) ?? "");
+            if (!reducedMotion.matches) {
+                board.dataset.view = "threading";
+                threading = band.animate(
+                    [
+                        { strokeDasharray: "1 1", strokeDashoffset: 1 },
+                        { strokeDasharray: "1 1", strokeDashoffset: 0 },
+                    ],
+                    { duration: THREAD_MS, easing: "cubic-bezier(.45, 0, .2, 1)" }
+                );
+                threading.onfinish = () => {
+                    threading = null;
+                    render();
+                };
+            }
+            render();
+        }
+
+        function change(next: Selection) {
+            stopThreading();
+            picked = next;
+            if (isComplete()) thread();
+            else {
+                showDots = false; // The finished band fills in.
+                band.removeAttribute("d");
+                render();
+            }
+        }
+
+        dots.forEach((button, dot) =>
+            button.addEventListener("click", () => {
+                // The plain shape doesn't say which dot is which, so the first click only shows them.
+                if (isComplete() && !showDots) {
+                    showDots = true;
+                    return render();
+                }
+                const color = colorOf(dot);
+                if (color) {
+                    tool = color;
+                    change({ ...picked, [color]: picked[color] & ~(1 << dot) });
+                } else if (button.getAttribute("aria-disabled") !== "true") {
+                    change({ ...picked, [tool]: picked[tool] | (1 << dot) });
+                }
+            })
+        );
+
+        tools.forEach((button) =>
+            button.addEventListener("click", () => {
+                tool = button.dataset.tool as Color;
+                render();
+            })
+        );
+
+        toggle.addEventListener("click", () => {
+            showDots = !showDots;
+            render();
+        });
+
+        function shuffle() {
+            const selections = selectionsOf(perColor);
+            let next = picked;
+            while (next.red === picked.red && next.black === picked.black) {
+                next = selections[Math.floor(Math.random() * selections.length)];
+            }
+            change({ ...next });
+        }
+        root.querySelector("[data-shuffle]")!.addEventListener("click", shuffle);
+
+        slider.addEventListener("input", () => {
+            const wasComplete = isComplete();
+            perColor = Number(slider.value);
+            if (wasComplete) return shuffle();
+            // Halfway through picking, keep the dots unless they can't make a band of the new size.
+            change(possible().length ? picked : { red: 0, black: 0 });
+        });
+
+        root.querySelector("[data-pick]")!.addEventListener("click", () => {
+            tool = "red";
+            change({ red: 0, black: 0 });
+        });
+
+        render();
+    }
+
+    document.querySelectorAll<HTMLElement>(".pattern-maker").forEach(initMaker);
+</script>
+
+<style>
+    .pattern-maker {
+        display: grid;
+        grid-template:
+            "intro board" auto
+            "controls board" 1fr / minmax(0, 1fr) minmax(0, var(--Size-Board));
+        gap: var(--Space-24) var(--Space-64);
+        padding-top: var(--Space-32);
+    }
+
+    .intro { grid-area: intro; }
+    .board { grid-area: board; }
+    .controls { grid-area: controls; }
+
+    h2,
+    p {
+        margin: 0;
+    }
+
+    .intro p {
+        margin-top: var(--Space-16);
+        white-space: normal;
+        text-wrap: pretty;
+    }
+
+    .board {
+        position: relative;
+        align-self: start;
+        aspect-ratio: 1;
+        border-radius: var(--Border-Radius-L);
+        background: var(--Color-Background-Page);
+    }
+
+    /* The proportions of the drawing: dots 158 wide and 56 apart on an 800 square, with the logo's margin. */
+    .grid,
+    svg {
+        position: absolute;
+        inset: 3.5%;
+    }
+
+    .grid {
+        display: grid;
+        grid-template: repeat(4, 1fr) / repeat(4, 1fr);
+        gap: 7%;
+    }
+
+    svg {
+        width: 93%;
+        height: 93%;
+        overflow: visible;
+        pointer-events: none;
+    }
+
+    .dot {
+        padding: 0;
+        border: 0;
+        border-radius: var(--Border-Radius-Full);
+        background: var(--Color-Dot-Face);
+        box-shadow: var(--Shadow-Dot-L);
+        cursor: pointer;
+        transition:
+            background-color var(--Duration-Fast) ease,
+            opacity var(--Duration-Fast) ease;
+    }
+
+    /* Tinted under the band, as in the drawing. Solid while picking. */
+    :is([data-view="dots"], [data-view="threading"]) .dot[data-color="red"] { background: var(--Color-Accent-Light); }
+    :is([data-view="dots"], [data-view="threading"]) .dot[data-color="black"] { background: var(--Text-Neutral-Tertiary); }
+    [data-view="picking"] .dot[data-color="red"] { background: var(--Color-Accent); }
+    [data-view="picking"] .dot[data-color="black"] { background: var(--Text-Neutral-Primary); }
+
+    [data-view="picking"] .dot[aria-disabled="true"] {
+        opacity: var(--Opacity-Hint);
+        cursor: default;
+    }
+
+    [data-view="dots"] .dot[aria-disabled="true"] {
+        cursor: default;
+    }
+
+    .band {
+        fill: var(--Text-Neutral-Primary);
+        fill-opacity: 0;
+        stroke: var(--Text-Neutral-Primary);
+        stroke-width: 2;
+        transition: fill-opacity var(--Duration-Slow) ease;
+    }
+
+    [data-view="shape"] .band {
+        fill-opacity: 1;
+    }
+
+    [data-view="threading"] .band {
+        transition: none;
+    }
+
+    .controls {
+        display: grid;
+        align-content: start;
+        gap: var(--Space-16);
+    }
+
+    .actions,
+    .options,
+    .colors {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--Space-8);
+    }
+
+    .amount {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: var(--Space-8);
+        max-width: var(--Size-Slider);
+        color: var(--Text-Neutral-Secondary);
+        font-size: var(--Font-Size-S);
+        font-variant-numeric: tabular-nums;
+        line-height: var(--Line-Height-Normal);
+    }
+
+    .amount output {
+        color: var(--Text-Neutral-Primary);
+    }
+
+    .amount input {
+        grid-column: 1 / -1;
+        width: 100%;
+        height: var(--Space-24);
+        margin: 0;
+        accent-color: var(--Text-Neutral-Primary);
+        cursor: pointer;
+    }
+
+    .options [hidden] {
+        display: none;
+    }
+
+    .button,
+    .option {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--Space-8);
+        border: var(--Border-Default);
+        border-radius: var(--Border-Radius-Full);
+        background: var(--Color-Background-Card);
+        color: var(--Text-Neutral-Primary);
+        font-family: inherit;
+        font-size: var(--Font-Size-S);
+        font-weight: var(--Font-Weight-Regular);
+        font-variant-numeric: tabular-nums;
+        line-height: var(--Line-Height-None);
+        cursor: pointer;
+        transition:
+            background-color var(--Duration-Fast) ease,
+            border-color var(--Duration-Fast) ease,
+            opacity var(--Duration-Fast) ease;
+    }
+
+    .button {
+        height: var(--Size-Button);
+        padding: 0 var(--Space-24);
+    }
+
+    .primary {
+        border-color: var(--Text-Neutral-Primary);
+        background: var(--Text-Neutral-Primary);
+        color: var(--Color-Background-Card);
+    }
+
+    .option {
+        padding: var(--Space-12) var(--Space-16);
+        color: var(--Text-Neutral-Secondary);
+    }
+
+    .option[aria-pressed="true"] {
+        border-color: var(--Text-Neutral-Primary);
+        color: var(--Text-Neutral-Primary);
+    }
+
+    .option[aria-disabled="true"] {
+        cursor: default;
+        opacity: var(--Opacity-Faint);
+    }
+
+    .swatch {
+        width: var(--Space-12);
+        height: var(--Space-12);
+        border-radius: var(--Border-Radius-Full);
+        background: var(--Text-Neutral-Primary);
+    }
+
+    [data-tool="red"] .swatch {
+        background: var(--Color-Accent);
+    }
+
+    .status {
+        min-height: 3lh; /* The longest hint on a narrow screen, so nothing below it moves. */
+        font-size: var(--Font-Size-S);
+        line-height: var(--Line-Height-Normal);
+        white-space: normal;
+        text-wrap: pretty;
+    }
+
+    :is(button, input):focus-visible {
+        outline: var(--Border-Focus);
+        outline-offset: var(--Border-Width);
+    }
+
+    /* On touch screens the hover color would stick after a tap. */
+    @media (hover: hover) {
+        .button:not(.primary):hover {
+            background: var(--Color-Background-Page);
+        }
+
+        .primary:hover {
+            opacity: var(--Opacity-Strong);
+        }
+
+        .board[data-view="picking"][data-tool="red"] .dot:not([data-color], [aria-disabled="true"]):hover {
+            background: var(--Color-Accent-Light);
+        }
+
+        .board[data-view="picking"][data-tool="black"] .dot:not([data-color], [aria-disabled="true"]):hover {
+            background: var(--Text-Neutral-Tertiary);
+        }
+    }
+
+    @media (max-width: 900px) {
+        .pattern-maker {
+            grid-template: "intro" "board" "controls" / minmax(0, var(--Size-Board));
+            justify-content: center;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .dot {
+            border: var(--Border-Default);
+            forced-color-adjust: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .band,
+        .dot {
+            transition: none;
+        }
+    }
+</style>
