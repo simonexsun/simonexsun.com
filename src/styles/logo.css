@@ -1,4 +1,6 @@
 /* Layout.astro owns the header, page margins and typography. */
+body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
+
 .logo-generator {
   container: generator / inline-size;
   --paper: var(--Color-Background-Card);
@@ -62,26 +64,27 @@
   border-radius: var(--Border-Radius-S);
   color: var(--Color-Dot);
   border: var(--Border-Width) solid var(--Text-Neutral-Secondary);
-  margin-left: 9px;
+  margin-left: var(--Space-8);
 }
 .round { width: var(--Space-40); height: var(--Space-40); display: grid; place-items: center; border-radius: 50% }
 .round .icon { width: var(--Size-Icon); height: var(--Size-Icon) }
 .pill:active, .round:enabled:active { transform: scale(.96) }
 .workspace {
+  --board-gap: 7vw;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--Space-24) var(--Space-32);
+  gap: var(--Space-24) var(--board-gap);
   padding-top: var(--Space-48);
 }
 .workspace > * { container-type: inline-size }
-/* Center the arrow in the existing gap, below the title row. */
+/* The SVG spans the gap. Its viewBox keeps the arrow centered between the boards. */
 .shape-panel { position: relative }
 .arrow {
   position: absolute;
   inset: calc(var(--Space-40) + var(--Space-24)) 100% 0 auto;
   margin: auto;
-  width: var(--Space-32);
-  height: var(--Space-24);
+  width: var(--board-gap);
+  height: clamp(var(--Space-24), calc(var(--board-gap) / 3), var(--Space-40));
   color: var(--Text-Neutral-Tertiary);
   pointer-events: none;
 }
@@ -218,13 +221,17 @@
 .example svg { display: block; margin: auto; max-width: 300px }
 .red-fill { fill: var(--red) }
 @media (hover: hover) {
-  .round:enabled:hover, .outline:hover { background: var(--Color-Background-Page); border-color: var(--Color-Dot) }
+  .round:enabled:hover, .outline:hover { background: var(--paper); border-color: var(--Color-Dot) }
+  dialog .round:enabled:hover { background: var(--Color-Background-Page) }
   #help:hover { color: var(--Text-Hover) }
   .primary:hover { background: var(--muted) }
   .pin:hover::before { transform: scale(1.22) }
   .pin[data-color="."]:hover::before { background: var(--paper) }
   .choosing .pin:hover::after { border-color: var(--ink); border-style: dashed }
   .choosing .pin[aria-pressed=true]:hover::after { border-style: solid }
+}
+@media (hover: none) and (pointer: coarse) {
+  .logo-generator kbd { display: none }
 }
 
 /* Fit controls to the width of each panel, including in a two-column tablet layout. */
@@ -235,7 +242,6 @@
 }
 @container (max-width: 29rem) {
   .board-tools { gap: var(--Space-16) }
-  kbd { display: none }
 }
 @container (max-width: 26rem) {
   .key { flex-direction: column; align-items: flex-start; gap: 0 }
@@ -244,27 +250,33 @@
   .board-tools { gap: var(--Space-12) }
   .key span, .toggle { gap: var(--Space-4) }
   .outline, .primary { padding: 0 var(--Space-12) }
+  .logo-generator kbd { margin-left: 0; padding-inline: var(--Space-4) }
   .guidance p { font-size: var(--small) }
   .guidance .icon { display: none }
   .board-title h2 { font-size: var(--Font-Size-L) }
   #copy .icon { display: none }
 }
+@container (max-width: 21rem) {
+  .primary { font-size: var(--small) }
+  .history { gap: 0 }
+  .history .round { width: var(--Space-32) }
+}
 @container (max-width: 20rem) {
   .board-tools { gap: var(--Space-8) }
-  .primary { font-size: var(--small) }
 }
 @container (max-width: 19rem) {
   .board-tools button, .key { font-size: var(--tiny) }
   #help { width: var(--Space-24) }
   .outline, .primary { padding: 0 var(--Space-8) }
   .key i { width: var(--Space-8); height: var(--Space-8) }
-  .history { gap: 0 }
-  .history .round { width: var(--Space-32) }
+}
+@container (max-width: 17rem) {
   .primary .icon { display: none }
 }
 /* Stack once two panels and the portfolio's column gap no longer fit. */
 @container generator (width < 38rem) {
   .workspace {
+    --board-gap: var(--Space-32);
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--Space-12);
     padding-top: var(--Space-32);
