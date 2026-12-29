@@ -5,17 +5,14 @@ import originalSVG from '../../assets/rubberband/shape.svg?raw';
 const $ = id => document.getElementById(id);
 const generator = $('logo-generator');
 const cells = $('cells'), help = $('instructions');
-const undo = $('undo-button'), redo = $('redo-button'), reset = $('reset-button');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const colors = { r: 'red, inside', b: 'black, outside', '.': 'empty' };
 const tints = { r: '#c00f0c', b: '#000', '.': '#fff' };
 // A link can open a particular arrangement without changing the default.
 const pattern = new URLSearchParams(location.hash.slice(1)).get('pattern');
 const validPattern = pattern?.length === 16 && [...pattern].sort().join('') === '....bbbbbbrrrrrr';
-const history = [validPattern ? pattern : Band.ORIGINAL];
-const cache = new Map();
-let index = 0, drag = null;
-const current = () => history[index];
+let currentLayout, currentPath;
+let drag = null;
 const copy = $('copy');
 let copyTimer;
 
@@ -36,21 +33,12 @@ const dots = Array.from({ length: 16 }, (_, i) => {
   return { pin, circle };
 });
 
-function pathFor(layout) {
-  if (!cache.has(layout)) {
-    if (cache.size > 150) cache.delete(cache.keys().next().value);
-    cache.set(layout, Band.path(Band.solve(layout)));
-  }
-  return cache.get(layout);
-}
-
 function drawBand(path) {
   $('line').setAttribute('d', path);
   $('fill').setAttribute('d', path);
 }
 
-// Temporary drop previews leave both the edit history and the accessible
-// labels untouched until the swap is committed.
+// Drop previews leave the current layout and accessible labels untouched.
 function paintPins(layout, lifted = -1) {
   dots.forEach(({ pin, circle }, i) => {
     pin.classList.toggle('lifted', i === lifted);
@@ -59,13 +47,15 @@ function paintPins(layout, lifted = -1) {
   });
 }
 
-function render(message, landing = false) {
+function setPattern(layout, message, landing = false) {
+  if (layout === currentLayout) return;
+  currentLayout = layout;
+  currentPath = Band.path(Band.solve(layout));
   if (!landing) finishMotion();
   setCopied(false);
-  const layout = current();
   generator.dataset.original = layout === Band.ORIGINAL;
   if (!landing) {
-    drawBand(pathFor(layout));
+    drawBand(currentPath);
     paintPins(layout);
   }
   dots.forEach(({ pin }, i) => {
@@ -79,9 +69,6 @@ function render(message, landing = false) {
       pin.setAttribute('aria-description', 'Use the arrow keys to move this dot.');
     }
   });
-  undo.disabled = index === 0;
-  redo.disabled = index === history.length - 1;
-  reset.disabled = layout === Band.ORIGINAL;
   if (!message) return;
   $('announcement').textContent = message;
   if (!landing && !reduced.matches) {
@@ -93,22 +80,9 @@ function render(message, landing = false) {
   }
 }
 
-function commit(layout, message, landing = false) {
-  if (layout === current()) return;
-  history.splice(index + 1, history.length, layout);
-  index++;
-  render(message, landing);
-}
-
-function moveHistory(step) {
-  if (!history[index + step]) return;
-  cancelDrag();
-  index += step;
-  render(step < 0 ? 'Undone.' : 'Redone.');
-}
 function randomize() {
   cancelDrag();
-  commit(Band.randomize(current()), 'New random pattern.');
+  setPattern(Band.randomize(currentLayout), 'New random pattern.');
 }
 
 let motion = null, frame = 0, lastFrame = 0;
@@ -122,8 +96,8 @@ function finishMotion() {
   generator.classList.remove('stretching');
   lift.style.removeProperty('--scale');
   dots.forEach(({ circle }) => circle.setAttribute('r', 79));
-  paintPins(current());
-  drawBand(pathFor(current()));
+  paintPins(currentLayout);
+  drawBand(currentPath);
 }
 
 function animate(now) {
@@ -150,14 +124,13 @@ function wake() {
 }
 
 function moveDot(from, to, landing = false) {
-  const layout = current();
-  const message = layout[to] === '.' ? 'Dot moved.' : 'Positions swapped.';
-  commit(Band.swap(layout, from, to), message, landing);
+  const message = currentLayout[to] === '.' ? 'Dot moved.' : 'Positions swapped.';
+  setPattern(Band.swap(currentLayout, from, to), message, landing);
 }
 
 // Keyboard users move the focused dot one space at a time.
 function moveWithArrows(event, i) {
-  if (drag || current()[i] === '.' || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (drag || currentLayout[i] === '.' || event.metaKey || event.ctrlKey || event.altKey) return;
   const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 4, ArrowUp: -4 }[event.key];
   if (!step) return;
   event.preventDefault();
@@ -169,7 +142,7 @@ function moveWithArrows(event, i) {
 
 // Pointer capture keeps drops working even when a finger leaves the source.
 function startDrag(event, i) {
-  if (event.button !== 0 || !event.isPrimary || drag || current()[i] === '.') return;
+  if (event.button !== 0 || !event.isPrimary || drag || currentLayout[i] === '.') return;
   finishMotion();
   event.currentTarget.setPointerCapture(event.pointerId);
   drag = { i, id: event.pointerId, x: event.clientX, y: event.clientY,
@@ -184,8 +157,8 @@ function moveDrag(event) {
     if (Math.hypot(dx, dy) < 6) return;
     cells.classList.add('dragging');
     drag.scale = 800 / cells.getBoundingClientRect().width;
-    motion = ElasticBand.create(current(), i);
-    lift.dataset.color = current()[i];
+    motion = ElasticBand.create(currentLayout, i);
+    lift.dataset.color = currentLayout[i];
     lift.style.left = origin.x / 8 + '%';
     lift.style.top = origin.y / 8 + '%';
     $('silhouette').getAnimations().forEach(animation => animation.cancel());
@@ -202,13 +175,13 @@ function moveDrag(event) {
   const inBoard = row >= 0 && row < 4 && col >= 0 && col < 4;
   const edge = n => Math.max(0, Math.min(3, n));
   const slot = edge(row) * 4 + edge(col);
-  const over = inBoard && current()[slot] !== current()[i] ? slot : null;
+  const over = inBoard && currentLayout[slot] !== currentLayout[i] ? slot : null;
   if (drag.slot !== slot || drag.over !== over) {
     if (drag.over !== null) dots[drag.over].pin.classList.remove('target');
     if (over !== null) dots[over].pin.classList.add('target');
     drag.over = over;
     drag.slot = slot;
-    drag.layout = Band.swap(current(), i, slot);
+    drag.layout = Band.swap(currentLayout, i, slot);
     paintPins(drag.layout, slot);
   }
   motion.aim(drag.layout, slot, x, y);
@@ -228,8 +201,8 @@ function endDrag(drop) {
   const slot = swap ? over : i;
   if (swap) moveDot(i, over, true);
   if (reduced.matches) return finishMotion();
-  paintPins(current(), slot);
-  motion.release(current(), slot);
+  paintPins(currentLayout, slot);
+  motion.release(currentLayout, slot);
   wake();
 }
 
@@ -250,10 +223,19 @@ document.addEventListener('visibilitychange', () => {
 });
 
 $('shuffle-button').onclick = randomize;
-undo.onclick = () => moveHistory(-1);
-redo.onclick = () => moveHistory(1);
-reset.onclick = () => { cancelDrag(); commit(Band.ORIGINAL, 'Original pattern restored.'); };
-$('help').onclick = () => help.showModal();
+
+// Move the same trigger with the floating bar so tab order follows the layout.
+const helpButton = $('help');
+const matrixHeading = helpButton.parentElement;
+const controls = $('shuffle-button').parentElement;
+const floatingBar = matchMedia('(width < 47.5rem), (any-pointer: coarse) and (max-height: 600px)');
+function placeHelp() {
+  if (floatingBar.matches) controls.prepend(helpButton);
+  else matrixHeading.append(helpButton);
+}
+floatingBar.addEventListener('change', placeHelp);
+if (floatingBar.matches) placeHelp();
+helpButton.onclick = () => help.showModal();
 $('close-help').onclick = () => help.close();
 help.addEventListener('click', e => {
   if (e.target !== help) return;
@@ -272,13 +254,13 @@ function setCopied(done) {
 
 $('close-copy').onclick = () => $('manual-copy').close();
 copy.onclick = async () => {
-  const layout = current();
+  const layout = currentLayout;
   const svg = layout === Band.ORIGINAL ? originalSVG :
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">' +
-      '<path fill="#000" d="' + pathFor(layout) + '"/></svg>';
+      '<path fill="#000" d="' + currentPath + '"/></svg>';
   try {
     await navigator.clipboard.writeText(svg);
-    if (current() === layout) setCopied(true);
+    if (currentLayout === layout) setCopied(true);
   } catch {
     setCopied(false);
     const field = $('svg-code');
@@ -290,19 +272,11 @@ copy.onclick = async () => {
 };
 document.addEventListener('keydown', e => {
   if (help.open || $('manual-copy').open) return;
-  const key = e.key.toLowerCase();
-  if (key === 'escape') return cancelDrag();
-  if (e.metaKey || e.ctrlKey) {
-    if (key === 'z' || key === 'y') {
-      e.preventDefault();
-      moveHistory(key === 'y' || e.shiftKey ? 1 : -1);
-    }
-    return;
-  }
-  if (e.altKey || drag) return;
+  if (e.key === 'Escape') return cancelDrag();
+  if (e.metaKey || e.ctrlKey || e.altKey || drag) return;
   if (e.code === 'Space' && (e.target === document.body || e.target === $('shuffle-button') || e.target.classList.contains('pin'))) {
     e.preventDefault();
     if (!e.repeat) randomize();
   }
 });
-render();
+setPattern(validPattern ? pattern : Band.ORIGINAL);

@@ -24,12 +24,6 @@ import shape from "../assets/rubberband/shape.svg?url";
         <symbol id="shuffle" viewBox="0 0 24 24">
           <path d="M3 6h2.5c6 0 6.5 12 13 12H21m-3.5-3.5L21 18l-3.5 3.5M3 18h2.5c2 0 3.35-1.46 4.6-3.45M14 9.3C15.3 7.35 16.5 6 18.5 6H21m-3.5-3.5L21 6l-3.5 3.5"/>
         </symbol>
-        <symbol id="undo" viewBox="0 0 24 24">
-          <path d="M9 5 3 10l6 5M3.75 10H15a5 5 0 1 1 0 10h-3"/>
-        </symbol>
-        <symbol id="reset" viewBox="0 0 24 24">
-          <path d="M4 4v6h6M4.35 9a8.25 8.25 0 1 1 .4 7"/>
-        </symbol>
         <symbol id="pointer" viewBox="0 0 24 24">
           <path d="m5 4 15 7-6 2.2L11.6 20 5 4Z"/>
         </symbol>
@@ -86,17 +80,6 @@ import shape from "../assets/rubberband/shape.svg?url";
         <p id="hint">Drag a dot.</p>
       </div>
       <div class="controls">
-        <div class="history">
-          <button id="undo-button" class="round" aria-label="Undo" title="Undo (⌘/Ctrl Z)" disabled>
-            <svg class="icon" aria-hidden="true"><use href="#undo"/></svg>
-          </button>
-          <button id="redo-button" class="round" aria-label="Redo" title="Redo (⌘/Ctrl Shift Z)" disabled>
-            <svg class="icon mirror" aria-hidden="true"><use href="#undo"/></svg>
-          </button>
-          <button id="reset-button" class="round" aria-label="Reset to original" title="Reset to original" disabled>
-            <svg class="icon" aria-hidden="true"><use href="#reset"/></svg>
-          </button>
-        </div>
         <button class="pill primary" id="shuffle-button" aria-keyshortcuts="Space">
           <svg class="icon" aria-hidden="true"><use href="#shuffle"/></svg>Randomize<kbd>Space</kbd>
         </button>
