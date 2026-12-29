@@ -47,7 +47,6 @@ import shape from "../assets/rubberband/shape.svg?url";
               <svg class="icon" aria-hidden="true"><use href="#info"/></svg><span>How it works</span>
             </button>
           </div>
-          <div class="key"><span><i class="inside"></i>6 inside</span><span><i class="outside"></i>6 outside</span></div>
         </div>
         <div class="board" id="editor">
           <div class="art" id="matrix">
@@ -78,7 +77,7 @@ import shape from "../assets/rubberband/shape.svg?url";
           </div>
         </div>
         <div class="board" id="result">
-          <div class="art" id="preview" role="img" aria-label="Filled shape made by wrapping the band around the selected dots">
+          <div class="art" id="preview" role="img" aria-label="Filled shape formed by the thread">
             <img class="layer" id="guide-layer" src={grid} alt="" draggable="false" />
             <div id="silhouette">
               <img class="layer source" src={shape} alt="" draggable="false" />
@@ -91,7 +90,7 @@ import shape from "../assets/rubberband/shape.svg?url";
       </section>
       <div class="guidance">
         <svg class="icon" aria-hidden="true"><use href="#pointer"/></svg>
-        <p id="hint" aria-live="polite">Select two spots to swap them, or drag a dot.</p>
+        <p id="hint">Drag a red or black dot.</p>
       </div>
       <div class="controls">
         <div class="history">
@@ -118,7 +117,7 @@ import shape from "../assets/rubberband/shape.svg?url";
           <svg class="icon" aria-hidden="true"><use href="#close"/></svg>
         </button>
       </div>
-      <p>The starting shape is the S in my logo. Imagine a rubber band around the six red dots. The six black dots stay outside and push the band inward wherever they touch. Four spaces stay empty.</p>
+      <p>The starting shape is the S in my logo. The thread wraps around the red dots. Black dots push it inward.</p>
       <div class="example" aria-hidden="true">
         <svg viewBox="0 0 320 88">
           <g fill="#fff">
@@ -133,8 +132,8 @@ import shape from "../assets/rubberband/shape.svg?url";
           <path d="M24 44 A32 32 0 0 1 75.69 18.78 L140.31 69.22 A32 32 0 0 0 179.69 69.22 L244.31 18.78 A32 32 0 0 1 296 44" stroke="currentColor" fill="none" stroke-width="1.8"/>
         </svg>
       </div>
-      <p><strong>Pick two positions</strong> to swap them, including empty spaces. You can also drag a dot onto another position. Tap a selected dot again to cancel.</p>
-      <p><strong>Randomize</strong> finds a pattern where the band touches all twelve dots. When you move dots yourself, some may sit clear of the band.</p>
+      <p><strong>Drag a dot</strong> to an empty spot or drop it on another dot to swap places.</p>
+      <p><strong>Randomize</strong> finds a pattern where the thread touches all twelve dots.</p>
       <p><strong>Copy SVG</strong> copies just the filled shape. Paste it into Figma to edit the vector.</p>
     </dialog>
     <dialog id="manual-copy" aria-labelledby="manual-title">

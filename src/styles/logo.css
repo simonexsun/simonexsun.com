@@ -31,8 +31,8 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   touch-action: manipulation;
 }
 .logo-generator button:disabled { opacity: var(--Opacity-Hint); cursor: default }
-.logo-generator button:focus-visible { outline: var(--Border-Focus); outline-offset: var(--Space-4) }
-.logo-generator button, .key, .board, .guidance { user-select: none; -webkit-user-select: none }
+.logo-generator :is(button, .pin):focus-visible { outline: var(--Border-Focus); outline-offset: var(--Space-4) }
+.logo-generator button, .board, .guidance { user-select: none; -webkit-user-select: none }
 .symbols { width: 0; height: 0; position: absolute }
 .icon {
   width: var(--Size-Icon);
@@ -45,7 +45,7 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   flex: none;
 }
 .mirror { transform: scaleX(-1) }
-.board-tools, .plain, .pill, .board-title, .key, .key span, .controls, .history, .guidance,
+.board-tools, .plain, .pill, .board-title, .controls, .history, .guidance,
 .dialog-heading { display: flex; align-items: center }
 .pill, .plain, .round { transition: background-color var(--Duration-Fast), color var(--Duration-Fast), border-color var(--Duration-Fast), transform var(--Duration-Fast) }
 .plain { gap: var(--Space-8); font-size: var(--small); min-height: var(--Space-40); font-weight: var(--Font-Weight-Medium) }
@@ -96,11 +96,6 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
 }
 .board-tools { gap: var(--Space-24) }
 .board-title h2, .board-tools button { white-space: nowrap }
-.key { gap: var(--Space-16); font-size: var(--small); white-space: nowrap }
-.key span { gap: var(--Space-8) }
-.key i { width: 11px; height: 11px; border-radius: 50% }
-.inside { background: var(--red) }
-.outside { background: var(--ink) }
 .toggle { gap: var(--Space-8); font-weight: var(--Font-Weight-Regular) }
 .track {
   width: 34px; height: 20px; border-radius: 15px; background: var(--Color-Dot-Shadow);
@@ -143,13 +138,14 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   position: relative;
   border-radius: 50%;
   touch-action: none;
+  -webkit-tap-highlight-color: transparent;
   cursor: grab;
   display: grid;
   place-items: center;
   --color: var(--ink);
 }
 .pin[data-color=r] { --color: var(--red) }
-.pin[data-color="."] { --color: transparent; background: #fff4 }
+.pin[data-color="."] { --color: transparent; background: #fff4; pointer-events: none; touch-action: auto }
 .pin::before {
   content: "";
   width: 32%;
@@ -158,23 +154,15 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   background-color: var(--color);
   transition: background-color var(--Duration-Fast), transform var(--Duration-Fast) cubic-bezier(.18,.72,.2,1.5);
 }
-.pin::after {
+/* Extend the grab area slightly beyond the visible circle. */
+.pin:not([data-color="."])::after {
   content: "";
   position: absolute;
   inset: -6%;
   border-radius: 50%;
-  border: 1.5px solid transparent;
 }
-.pin[aria-pressed=true]::after { border-color: var(--ink) }
-.pin[aria-pressed=true]::before { transform: scale(1.28) }
-.pin[data-color="."][aria-pressed=true]::before { background: var(--paper) }
-.pin.target::after { border-color: var(--ink); border-style: dashed }
-.pin.target::before { transform: scale(.65) }
-#cells.choosing .pin { cursor: pointer }
-#cells.dragging .pin { cursor: grabbing }
-.pin[data-color="."]::before { width: 28% }
-.pin[data-color="."]::after { border-color: transparent }
-.pin[data-color="."]:is([aria-pressed=true],.target)::after { border-color: var(--ink) }
+.pin.target::after { border: 1.5px dashed #15151388 }
+#cells.dragging, #cells.dragging .pin { cursor: grabbing }
 #lift { display: none }
 .stretching .source { display: none }
 .logo-generator.stretching .generated { display: block }
@@ -190,12 +178,7 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
 }
 .stretching #lift[data-color=r] { background: #debab7 }
 .stretching #lift[data-color=r]::before { background: var(--red) }
-.stretching #lift[data-color="."] { background: #f4f4f2 }
-.stretching #lift[data-color="."]::before { background: var(--paper) }
 .stretching .pin.lifted::before { visibility: hidden }
-.stretching #cells .pin[aria-pressed=true]::after { border-color: transparent }
-.stretching #cells .pin[data-color="."]::before { background-color: transparent }
-.stretching #cells .pin.target::after { border: 1.5px dashed #15151388 }
 .stretching #cells .pin::before { transition: none; transform: none }
 .guidance { align-self: center; gap: var(--Space-8); color: var(--muted); font-size: var(--small); letter-spacing: -.012em }
 .guidance .icon { width: var(--Size-Icon); height: var(--Size-Icon) }
@@ -226,29 +209,18 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   #help:hover { color: var(--Text-Hover) }
   .primary:hover { background: var(--muted) }
   .pin:hover::before { transform: scale(1.22) }
-  .pin[data-color="."]:hover::before { background: var(--paper) }
-  .choosing .pin:hover::after { border-color: var(--ink); border-style: dashed }
-  .choosing .pin[aria-pressed=true]:hover::after { border-style: solid }
 }
 @media (hover: none) and (pointer: coarse) {
   .logo-generator kbd { display: none }
 }
 
 /* Fit controls to the width of each panel, including in a two-column tablet layout. */
-@container (max-width: 32rem) {
-  .matrix-panel .board-tools { gap: var(--Space-4) }
-  #help span { display: none }
-  #help { justify-content: center; width: var(--Space-32) }
-}
 @container (max-width: 29rem) {
   .board-tools { gap: var(--Space-16) }
 }
-@container (max-width: 26rem) {
-  .key { flex-direction: column; align-items: flex-start; gap: 0 }
-}
 @container (max-width: 23rem) {
   .board-tools { gap: var(--Space-12) }
-  .key span, .toggle { gap: var(--Space-4) }
+  .toggle { gap: var(--Space-4) }
   .outline, .primary { padding: 0 var(--Space-12) }
   .logo-generator kbd { margin-left: 0; padding-inline: var(--Space-4) }
   .guidance p { font-size: var(--small) }
@@ -265,10 +237,8 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   .board-tools { gap: var(--Space-8) }
 }
 @container (max-width: 19rem) {
-  .board-tools button, .key { font-size: var(--tiny) }
-  #help { width: var(--Space-24) }
+  .board-tools button { font-size: var(--tiny) }
   .outline, .primary { padding: 0 var(--Space-8) }
-  .key i { width: var(--Space-8); height: var(--Space-8) }
 }
 @container (max-width: 17rem) {
   .primary .icon { display: none }

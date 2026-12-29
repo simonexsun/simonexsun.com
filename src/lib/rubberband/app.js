@@ -4,18 +4,17 @@ import originalSVG from '../../assets/rubberband/shape.svg?raw';
 
 const $ = id => document.getElementById(id);
 const generator = $('logo-generator');
-const cells = $('cells'), hint = $('hint'), help = $('instructions');
+const cells = $('cells'), help = $('instructions');
 const undo = $('undo-button'), redo = $('redo-button'), reset = $('reset-button');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const colors = { r: 'red, inside', b: 'black, outside', '.': 'empty' };
 const tints = { r: '#c00f0c', b: '#000', '.': '#fff' };
-const initialHint = hint.textContent;
 // A link can open a particular arrangement without changing the default.
 const pattern = new URLSearchParams(location.hash.slice(1)).get('pattern');
 const validPattern = pattern?.length === 16 && [...pattern].sort().join('') === '....bbbbbbrrrrrr';
 const history = [validPattern ? pattern : Band.ORIGINAL];
 const cache = new Map();
-let index = 0, selected = null, drag = null, ignoreClick = false;
+let index = 0, drag = null;
 const current = () => history[index];
 const copy = $('copy');
 let copyTimer;
@@ -28,15 +27,13 @@ const dots = Array.from({ length: 16 }, (_, i) => {
   circle.setAttribute('r', 79);
   circle.setAttribute('opacity', .2);
   $('tints').append(circle);
-  const button = document.createElement('button');
-  button.className = 'pin';
-  button.dataset.index = i;
-  button.addEventListener('click', e => {
-    if (!ignoreClick || e.detail === 0) choose(i);
-  });
-  button.addEventListener('pointerdown', e => startDrag(e, i));
-  cells.append(button);
-  return { button, circle };
+  const pin = document.createElement('span');
+  pin.className = 'pin';
+  pin.setAttribute('role', 'img');
+  pin.addEventListener('pointerdown', e => startDrag(e, i));
+  pin.addEventListener('keydown', e => moveWithArrows(e, i));
+  cells.append(pin);
+  return { pin, circle };
 });
 
 function pathFor(layout) {
@@ -47,21 +44,6 @@ function pathFor(layout) {
   return cache.get(layout);
 }
 
-function select(i) {
-  selected = i;
-  const active = i !== null;
-  cells.classList.toggle('choosing', active);
-  dots.forEach(({ button }, j) => button.setAttribute('aria-pressed', j === i));
-  hint.textContent = active ? 'Pick a different color or an empty spot to swap.' : initialHint;
-  if (active && current()[i] === '.') hint.textContent = 'Select a red or black dot to move it here.';
-}
-
-function choose(i) {
-  if (i === selected) return select(null);
-  if (selected === null || current()[i] === current()[selected]) return select(i);
-  commit(Band.swap(current(), selected, i), 'Positions swapped.');
-}
-
 function drawBand(path) {
   $('line').setAttribute('d', path);
   $('fill').setAttribute('d', path);
@@ -70,9 +52,9 @@ function drawBand(path) {
 // Temporary drop previews leave both the edit history and the accessible
 // labels untouched until the swap is committed.
 function paintPins(layout, lifted = -1) {
-  dots.forEach(({ button, circle }, i) => {
-    button.classList.toggle('lifted', i === lifted);
-    button.dataset.color = layout[i];
+  dots.forEach(({ pin, circle }, i) => {
+    pin.classList.toggle('lifted', i === lifted);
+    pin.dataset.color = layout[i];
     circle.setAttribute('fill', tints[i === lifted ? '.' : layout[i]]);
   });
 }
@@ -86,11 +68,17 @@ function render(message, landing = false) {
     drawBand(pathFor(layout));
     paintPins(layout);
   }
-  dots.forEach(({ button }, i) => {
+  dots.forEach(({ pin }, i) => {
     const color = layout[i];
-    button.setAttribute('aria-label', 'Row ' + (1 + (i >> 2)) + ', column ' + (1 + i % 4) + ', ' + colors[color]);
+    pin.setAttribute('aria-label', 'Row ' + (1 + (i >> 2)) + ', column ' + (1 + i % 4) + ', ' + colors[color]);
+    if (color === '.') {
+      pin.removeAttribute('tabindex');
+      pin.removeAttribute('aria-description');
+    } else {
+      pin.tabIndex = 0;
+      pin.setAttribute('aria-description', 'Use the arrow keys to move this dot.');
+    }
   });
-  select(null);
   undo.disabled = index === 0;
   redo.disabled = index === history.length - 1;
   reset.disabled = layout === Band.ORIGINAL;
@@ -106,7 +94,7 @@ function render(message, landing = false) {
 }
 
 function commit(layout, message, landing = false) {
-  if (layout === current()) return select(null);
+  if (layout === current()) return;
   history.splice(index + 1, history.length, layout);
   index++;
   render(message, landing);
@@ -161,11 +149,28 @@ function wake() {
   frame = requestAnimationFrame(animate);
 }
 
+function moveDot(from, to, landing = false) {
+  const layout = current();
+  const message = layout[to] === '.' ? 'Dot moved.' : 'Positions swapped.';
+  commit(Band.swap(layout, from, to), message, landing);
+}
+
+// Keyboard users move the focused dot one space at a time.
+function moveWithArrows(event, i) {
+  if (drag || current()[i] === '.' || event.metaKey || event.ctrlKey || event.altKey) return;
+  const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 4, ArrowUp: -4 }[event.key];
+  if (!step) return;
+  event.preventDefault();
+  const to = i + step;
+  if (to < 0 || to >= 16 || (Math.abs(step) === 1 && (i >> 2) !== (to >> 2))) return;
+  moveDot(i, to);
+  dots[to].pin.focus();
+}
+
 // Pointer capture keeps drops working even when a finger leaves the source.
 function startDrag(event, i) {
-  if (event.button !== 0 || !event.isPrimary || drag) return;
+  if (event.button !== 0 || !event.isPrimary || drag || current()[i] === '.') return;
   finishMotion();
-  ignoreClick = false;
   event.currentTarget.setPointerCapture(event.pointerId);
   drag = { i, id: event.pointerId, x: event.clientX, y: event.clientY,
     origin: Band.center(i), over: null, slot: null };
@@ -177,8 +182,6 @@ function moveDrag(event) {
   const { i, origin } = drag;
   if (!motion) {
     if (Math.hypot(dx, dy) < 6) return;
-    select(i);
-    ignoreClick = true;
     cells.classList.add('dragging');
     drag.scale = 800 / cells.getBoundingClientRect().width;
     motion = ElasticBand.create(current(), i);
@@ -201,8 +204,8 @@ function moveDrag(event) {
   const slot = edge(row) * 4 + edge(col);
   const over = inBoard && current()[slot] !== current()[i] ? slot : null;
   if (drag.slot !== slot || drag.over !== over) {
-    if (drag.over !== null) dots[drag.over].button.classList.remove('target');
-    if (over !== null) dots[over].button.classList.add('target');
+    if (drag.over !== null) dots[drag.over].pin.classList.remove('target');
+    if (over !== null) dots[over].pin.classList.add('target');
     drag.over = over;
     drag.slot = slot;
     drag.layout = Band.swap(current(), i, slot);
@@ -216,15 +219,14 @@ function endDrag(drop) {
   if (!drag) return;
   const { i, id, over } = drag;
   drag = null;
-  const source = dots[i].button;
+  const source = dots[i].pin;
   if (source.hasPointerCapture(id)) source.releasePointerCapture(id);
   if (!motion) return;
-  if (over !== null) dots[over].button.classList.remove('target');
+  if (over !== null) dots[over].pin.classList.remove('target');
   cells.classList.remove('dragging');
   const swap = drop && over !== null;
   const slot = swap ? over : i;
-  if (swap) commit(Band.swap(current(), i, over), 'Positions swapped.', true);
-  else select(null);
+  if (swap) moveDot(i, over, true);
   if (reduced.matches) return finishMotion();
   paintPins(current(), slot);
   motion.release(current(), slot);
@@ -293,7 +295,7 @@ copy.onclick = async () => {
 document.addEventListener('keydown', e => {
   if (help.open || $('manual-copy').open) return;
   const key = e.key.toLowerCase();
-  if (key === 'escape') { cancelDrag(); select(null); return; }
+  if (key === 'escape') return cancelDrag();
   if (e.metaKey || e.ctrlKey) {
     if (key === 'z' || key === 'y') {
       e.preventDefault();
@@ -302,16 +304,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.altKey || drag) return;
-  if (e.target.classList.contains('pin')) {
-    const i = Number(e.target.dataset.index);
-    const move = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 4, ArrowUp: -4 }[e.key];
-    if (move) {
-      e.preventDefault();
-      dots[(i + move + 16) % 16].button.focus();
-    }
-    return;
-  }
-  if (e.code === 'Space' && (e.target === document.body || e.target === $('shuffle-button'))) {
+  if (e.code === 'Space' && (e.target === document.body || e.target === $('shuffle-button') || e.target.classList.contains('pin'))) {
     e.preventDefault();
     if (!e.repeat) randomize();
   }
