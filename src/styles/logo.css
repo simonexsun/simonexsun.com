@@ -48,8 +48,16 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
 .dialog-heading { display: flex; align-items: center }
 .pill, .round { transition: background-color var(--Duration-Fast), color var(--Duration-Fast), border-color var(--Duration-Fast), transform var(--Duration-Fast) }
 .pill { border-radius: var(--Border-Radius-Full); font-size: var(--Font-Size-S); height: var(--Size-Button); justify-content: center; gap: var(--Space-8); font-weight: var(--Font-Weight-Medium) }
-.outline { height: var(--Space-40); font-size: var(--small); border: var(--Border-Width) solid var(--Text-Neutral-Tertiary); padding: 0 var(--Space-16); gap: var(--Space-8) }
-#copy span { min-width: 4.9em }
+.board-title .link-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--Space-8);
+  min-width: var(--Space-40);
+  min-height: var(--Space-40);
+  font: var(--Font-Weight-Regular) var(--Font-Size-S)/var(--Line-Height-Heading) var(--Font-Family-Heading);
+}
+#copy span { min-width: 4.25em; text-align: end }
 #svg-code {
   width: 100%; margin-top: var(--Space-16); padding: var(--Space-12); resize: vertical;
   border: var(--Border-Default); border-radius: var(--Border-Radius-M); font: var(--small)/var(--Line-Height-Normal) monospace;
@@ -187,9 +195,8 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
 .example svg { display: block; margin: auto; max-width: 300px }
 .red-fill { fill: var(--red) }
 @media (hover: hover) {
-  .round:enabled:hover, .outline:hover { background: var(--paper); border-color: var(--Color-Dot) }
+  .round:enabled:hover { background: var(--paper) }
   dialog .round:enabled:hover { background: var(--Color-Background-Page) }
-  #help:hover { color: var(--Text-Hover) }
   .primary:hover { background: var(--muted) }
   .pin:hover::before { transform: scale(1.22) }
 }
@@ -200,7 +207,7 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
 
 /* Fit controls to the width of each panel, including in a two-column tablet layout. */
 @container (max-width: 23rem) {
-  .outline, .primary { padding: 0 var(--Space-12) }
+  .primary { padding: 0 var(--Space-12) }
   .logo-generator kbd { margin-left: 0; padding-inline: var(--Space-4) }
   .guidance p { font-size: var(--small) }
   .board-title h2 { font-size: var(--Font-Size-L) }
@@ -211,8 +218,7 @@ body:has(.logo-generator) { background-color: var(--Color-Background-Page) }
   .history .round { width: var(--Space-32) }
 }
 @container (max-width: 19rem) {
-  .board-title button { font-size: var(--tiny) }
-  .outline, .primary { padding: 0 var(--Space-8) }
+  .primary { padding: 0 var(--Space-8) }
 }
 /* With the site's 10vw margins, 47.5rem leaves 38rem for the two panels. */
 @media (width < 47.5rem) {
